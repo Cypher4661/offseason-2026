@@ -18,7 +18,7 @@ public class IntakeSubsystem extends SubsystemBase {
 
   private final DutyCycleEncoder encoder;
 
-  private boolean isOpeningMotorCalibrated = false;
+  private boolean isOpeningMotorCalibrated = true ;
 
   public IntakeSubsystem() {
     openingMotor = new TalonFXMotor(IntakeConstants.openingMotorConfig);
@@ -58,12 +58,14 @@ public class IntakeSubsystem extends SubsystemBase {
   }
 
   public double getEncoderAbsoluteAngle() {
-    return (encoder.get() * 360.0) / 2;
+    return (encoder.get() * 360.0) / (54.0/22.0);
   }
 
   @Override
   public void periodic() {
     calibrateOpeningMotorFromEncoder();
     SmartDashboard.putNumber(" abs Intake", getEncoderAbsoluteAngle());
+    SmartDashboard.putNumber("Intake Motor Position", getOpeningMotorPosition());
   }
+  
 }

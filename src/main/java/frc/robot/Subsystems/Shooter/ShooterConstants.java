@@ -13,9 +13,10 @@ public class ShooterConstants {
   public static final class Shooter {
     public static final double tolaranceVelocity = 1.0;
     public static final TalonFXConfig shooterMotorLeft1Config = new TalonFXConfig(20, Canbus.CANIvore, "shooterMotorLeft1")
+        .withMeterMotor(35.0/24.0 , 0.104)
         .withBrake(false)
         .withInvert(false)
-        .withPID(0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0)
+        .withPID(1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0)
         .withMaxPositionError(5)
         .withCurrent(40)
         .withVolts(12);
@@ -29,18 +30,18 @@ public class ShooterConstants {
   }
 
   public static final class Angle {
-    public static final double minimumDegree = 43.0;
-    public static final double maximumDegree = 73.1;
+    public static final double minimumDegree = 0.0;
+    public static final double maximumDegree = 29.0;
     public static final double toleranceAngle = 2.0;
-    public static final double offsetAngle = -70.5;
-    public static final double gearRatio = 8;
+    public static final double offsetAngle = 0.5623089371346465;
+    public static final double gearRatio = (130.0/16.0) * (63.7/10.0);
     public static final SparkMaxConfig angleMotorConfig = new SparkMaxConfig(26, "Angle")
         
         .withRadiansMotor(gearRatio)
         .withBrake(true)
         .withInvert(false)
         .withCurrent(40)
-        .withPID(0, 0.9, 0.00, 0.05, 0, 0, 0, 0);
+        .withPID( 0, 1, 0.00, 0.05, 0, 0, 0, 0);
     public static final MotorInterface angleMotor = new SparkMaxMotor(angleMotorConfig);
 
   }

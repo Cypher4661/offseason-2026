@@ -22,15 +22,15 @@ public class intakeCommand extends Command {
 
   // Called when the command is initially scheduled.
   @Override
-  public void initialize() {}
+  public void initia lize() {}
 
   // Called every time the scheduler runs while the command is scheduled.
   @Override
   public void execute() {
     if (RobotDataCenter.openIntake) {
-      intake.setOpeningMotorPosition(Math.toRadians(90));
+      intake.setOpeningMotorPosition(Math.toRadians(-1600));
       if (RobotDataCenter.spinIntake) {
-        intake.setLeftMotorPower(0.5);
+        intake.setLeftMotorPower(-0.5);
         RobotDataCenter.state = RobotDataCenter.State.INTAKE;
       } else {
         intake.setLeftMotorPower(0);

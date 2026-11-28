@@ -95,13 +95,14 @@ public class ShooterSubsystem extends SubsystemBase {
   }
 
   public double getAbsoluteAngle() {
-    return (Encoder.get() * 360.0) / (ShooterConstants.Angle.gearRatio);
+    return (Encoder.get() * 360.0) / ((130.0/16.0));
   }
 
   public void calibrateFromEncoder() {
-    if (isCalibrated == false && isEncoderConnected()) {
+    if (isCalibrated == false) {
+      
       makeAngleToZero((getAbsoluteAngle() - ShooterConstants.Angle.offsetAngle));
-      isCalibrated = true;
+       isCalibrated = true;
     }
 
   }

@@ -33,13 +33,7 @@ public class ShooterCommand extends Command {
   @Override
   public void execute() {
     iWantToShoot = RobotDataCenter.iWantToShoot;
-    if (RobotDataCenter.isAuto) {
-      targetSpeed = ShooterConstants.velocityLookup.distanceToVelocity.get(RobotDataCenter.hubDistance);
-      targetAngle = ShooterConstants.ShooterLookup.distanceToAngleDeg.get(RobotDataCenter.hubDistance);
-      shooter.setShooterVelocity(targetSpeed);
-      shooter.setAngleDeg(targetAngle);
-
-    } else if (iWantToShoot) {
+     if (iWantToShoot) {
       switch (RobotDataCenter.castomState) {
         case NONE:
           if (RobotDataCenter.area == RobotDataCenter.Area.ALLIANCE) {
@@ -63,8 +57,8 @@ public class ShooterCommand extends Command {
 
         case SHOOT_TOWER:
           if (RobotDataCenter.canShootHub()) {
-            targetSpeed = 16;
-            targetAngle = 66;
+            targetSpeed = 10;
+            targetAngle = 20;
             RobotDataCenter.state = RobotDataCenter.State.SHOOT_TOWER;
           }
           break;

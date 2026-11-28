@@ -6,23 +6,24 @@ import frc.demacia.utils.motors.BaseMotorConfig.Canbus;
 
 public class IntakeConstants {
 
-  public static final TalonFXConfig openingMotorConfig = new TalonFXConfig(30, Canbus.Rio, "openingMotor")
+  public static final TalonFXConfig openingMotorConfig = new TalonFXConfig(30, Canbus.CANIvore, "openingMotor")
+        .withRadiansMotor(54.0/22.0)
         .withBrake(true)
         .withInvert(false)
-        .withPID(0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0)
+        .withPID(1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0)
         .withMaxPositionError(5)
         .withCurrent(40)
-        .withVolts(12);
-  public static final double openingMotorOffsetAngle = 0.0;
+        .withVolts(5);
+  public static final double openingMotorOffsetAngle = 53.369082667560406;
 
-  public static final TalonFXConfig leftMotorConfig = new TalonFXConfig(31, Canbus.Rio, "leftMotor")
-        .withBrake(true)
+  public static final TalonFXConfig leftMotorConfig = new TalonFXConfig(31, Canbus.CANIvore, "leftMotor")
+        .withBrake(false)
         .withInvert(false)
         .withPID(0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0)
         .withCurrent(40)
         .withVolts(12);
 
-  public static final TalonFXConfig rightMotorConfig = new TalonFXConfig(32, Canbus.Rio, "rightMotor").withBrake(true).withInvert(false);
+  public static final TalonFXConfig rightMotorConfig = new TalonFXConfig(32, Canbus.CANIvore, "rightMotor").withBrake(true).withInvert(false);
 
 
   public static final int encoderChannel = 9;
