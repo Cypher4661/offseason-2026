@@ -11,10 +11,10 @@ public class IntakeConstants {
         .withRadiansMotor((54.0/22.0)*15.0)
         .withBrake(true)
         .withInvert(true)
-        .withPID(0.25, 0.0, 0.01, 0.0, 0.0, 0.0, 0.0)
-        .withMaxPositionError(5)
+        .withPID(2, 0.0, 0.01, 0.0, 0.0, 0.0, 0.0)
+        .withMaxPositionError(3)
         .withCurrent(40)
-        .withVolts(5);
+        .withVolts(12);
   public static final double openingMotorOffsetAngle = -199.90627566432354;
 
   public static final TalonFXConfig leftIntakeMotorConfig = new TalonFXConfig(31, Canbus.CANIvore, "leftMotor")

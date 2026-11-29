@@ -28,7 +28,7 @@ public class intakeCommand extends Command {
   @Override
   public void execute() {
     if (RobotDataCenter.openIntake) {
-      intake.setOpeningMotorPosition(Math.toRadians(-1600));
+      intake.setOpeningMotorPosition(Math.toRadians(120));
       if (RobotDataCenter.spinIntake) {
         intake.setLeftMotorPower(-0.7);
         RobotDataCenter.state = RobotDataCenter.State.INTAKE;
