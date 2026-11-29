@@ -402,7 +402,6 @@ public class TalonFXMotor extends TalonFX implements MotorInterface {
   @Override
   public double getCurrentPosition() {
     Double value = positionSignal.getDouble();
-    positionSignal.refresh();
     return value != null ? value : 0.0;
   }
 
