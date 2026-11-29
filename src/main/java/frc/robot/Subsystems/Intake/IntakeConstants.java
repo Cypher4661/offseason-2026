@@ -15,16 +15,16 @@ public class IntakeConstants {
         .withMaxPositionError(5)
         .withCurrent(40)
         .withVolts(5);
-  public static final double openingMotorOffsetAngle = 0.0;
+  public static final double openingMotorOffsetAngle = -200.18741367135198;
 
-  public static final TalonFXConfig leftMotorConfig = new TalonFXConfig(31, Canbus.CANIvore, "leftMotor")
+  public static final TalonFXConfig leftIntakeMotorConfig = new TalonFXConfig(31, Canbus.CANIvore, "leftMotor")
         .withBrake(false)
         .withInvert(false)
         .withPID(0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0)
         .withCurrent(40)
         .withVolts(12);
 
-  public static final TalonFXConfig rightMotorConfig = new TalonFXConfig(32, Canbus.CANIvore, "rightMotor").withBrake(true).withInvert(false);
+  public static final TalonFXConfig rightIntakeMotorConfig = new TalonFXConfig(32, Canbus.CANIvore, "rightMotor").withBrake(true).withInvert(false);
 
 
   public static final int encoderChannel = 9;

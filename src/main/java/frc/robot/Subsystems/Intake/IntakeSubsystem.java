@@ -24,9 +24,9 @@ public class IntakeSubsystem extends SubsystemBase {
 
   public IntakeSubsystem() {
     openingMotor = new TalonFXMotor(IntakeConstants.openingMotorConfig);
-    leftMotor = new TalonFXMotor(IntakeConstants.leftMotorConfig);
-    rightMotor = new TalonFXMotor(IntakeConstants.rightMotorConfig);
-    ((TalonFX) rightMotor).setControl(new Follower(IntakeConstants.leftMotorConfig.id, MotorAlignmentValue.Opposed));
+    leftMotor = new TalonFXMotor(IntakeConstants.leftIntakeMotorConfig);
+    rightMotor = new TalonFXMotor(IntakeConstants.rightIntakeMotorConfig);
+    ((TalonFX) rightMotor).setControl(new Follower(IntakeConstants.leftIntakeMotorConfig.id, MotorAlignmentValue.Opposed));
 
 
     this.encoder = new DutyCycleEncoder(IntakeConstants.encoderChannel);
