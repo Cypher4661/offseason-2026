@@ -18,7 +18,7 @@ public class IntakeSubsystem extends SubsystemBase {
 
   private final DutyCycleEncoder encoder;
 
-  private boolean isOpeningMotorCalibrated = true ;
+  private boolean isOpeningMotorCalibrated = false ;
 
   public IntakeSubsystem() {
     openingMotor = new TalonFXMotor(IntakeConstants.openingMotorConfig);

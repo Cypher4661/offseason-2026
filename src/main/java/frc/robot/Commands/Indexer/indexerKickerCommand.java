@@ -34,7 +34,7 @@ public class indexerKickerCommand extends Command {
     iWantToShoot = RobotDataCenter.iWantToShoot;
     if (iWantToShoot){
       indexer.setLeftMotorPower(0.5);
-      kicker.setKickerPower(0.5);
+      kicker.setKickerPower(-1);
     }
     else{
       indexer.setLeftMotorPower(0);
