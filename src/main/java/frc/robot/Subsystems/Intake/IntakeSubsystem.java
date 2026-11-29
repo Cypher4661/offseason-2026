@@ -63,7 +63,7 @@ public class IntakeSubsystem extends SubsystemBase {
 
   public double getEncoderAbsoluteAngle() {
     // return (encoder.get() * 360.0) / (54.0/22.0);
-    return encoder.get() * 360.0;
+    return encoder.get();
   }
   @Override
   public void initSendable(SendableBuilder builder) {
