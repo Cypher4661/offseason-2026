@@ -20,6 +20,8 @@ public class IntakeSubsystem extends SubsystemBase {
 
   private final DutyCycleEncoder encoder;
 
+  private int calibrateCycles = 0;
+
   private boolean isOpeningMotorCalibrated = false ;
 
   public IntakeSubsystem() {
@@ -28,9 +30,7 @@ public class IntakeSubsystem extends SubsystemBase {
     rightMotor = new TalonFXMotor(IntakeConstants.rightIntakeMotorConfig);
     ((TalonFX) rightMotor).setControl(new Follower(IntakeConstants.leftIntakeMotorConfig.id, MotorAlignmentValue.Opposed));
 
-
     this.encoder = new DutyCycleEncoder(IntakeConstants.encoderChannel);
-    calibrateOpeningMotorFromEncoder();
     SmartDashboard.putData("Intake", this);
   }
 
@@ -52,11 +52,7 @@ public class IntakeSubsystem extends SubsystemBase {
 
   public void calibrateOpeningMotorFromEncoder() {
     if (!isOpeningMotorCalibrated) {
-      try {
-        Thread.sleep(200);
-      } catch (InterruptedException e) {
-      }
-      double angle = getEncoderAbsoluteAngle();
+     double angle = getEncoderAbsoluteAngle();
       openingMotor.setEncoderPosition(Math.toRadians(angle - IntakeConstants.openingMotorOffsetAngle));
       openingMotor.refresh();
       SmartDashboard.putString("Intake Debug", "calibrate - angle=" + angle + 
@@ -90,6 +86,11 @@ public class IntakeSubsystem extends SubsystemBase {
     openingMotor.refresh();
     rightMotor.refresh();
     leftMotor.refresh();
+    calibrateCycles ++;
+    if(calibrateCycles ==10) {
+      isOpeningMotorCalibrated = false;
+      calibrateOpeningMotorFromEncoder();
+    }
   }
   
 }
