@@ -8,7 +8,7 @@ public class IntakeConstants {
 
   public static final TalonFXConfig openingMotorConfig = new TalonFXConfig(30, Canbus.CANIvore, "openingMotor")
 
-        .withRadiansMotor(54.0/22.0)*15.0;
+        .withRadiansMotor((54.0/22.0)*15.0)
         .withBrake(true)
         .withInvert(false)
         .withPID(0.25, 0.0, 0.01, 0.0, 0.0, 0.0, 0.0)
