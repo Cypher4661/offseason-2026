@@ -66,7 +66,7 @@ public class IntakeSubsystem extends SubsystemBase {
     if (angle > -0.4) {
       angle -= 1.0;
     }
-    return angle;
+    return (angle*360.0)/(54.0/22.0);
   }
   @Override
   public void initSendable(SendableBuilder builder) {
