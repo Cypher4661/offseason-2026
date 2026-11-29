@@ -52,6 +52,10 @@ public class IntakeSubsystem extends SubsystemBase {
 
   public void calibrateOpeningMotorFromEncoder() {
     if (!isOpeningMotorCalibrated) {
+      try {
+        Thread.sleep(200);
+      } catch (InterruptedException e) {
+      }
       double angle = getEncoderAbsoluteAngle();
       openingMotor.setEncoderPosition(Math.toRadians(angle - IntakeConstants.openingMotorOffsetAngle));
       openingMotor.refresh();
