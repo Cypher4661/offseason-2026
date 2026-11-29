@@ -43,9 +43,11 @@ public class KickerSubsystem extends SubsystemBase {
   public void initSendable(SendableBuilder builder) {
     builder.addDoubleProperty("kicker-Power", () -> SmartDashboard.getNumber("kicker-Power", 0.0), this::setKickerPower);
   }
+
+
+  @Override
+  public void periodic() {
+    kickerMotorRight.refresh();
+    kickerMotorleft.refresh();
+  }
 }
-
-// @Override
-// public void periodic() {
-
-// }

@@ -470,4 +470,7 @@ public class SparkFlexMotor extends SparkFlex implements MotorInterface {
     stopMotor();
     controlMode = ControlMode.DISABLE;
   }
+
+  public void refresh() {
+  }
 }

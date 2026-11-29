@@ -240,6 +240,16 @@ public class TalonFXMotor extends TalonFX implements MotorInterface {
     currentSignal = new Data<>(new StatusSignal[] { getStatorCurrent() }, isRio());
   }
 
+  public void refresh() {
+    closedLoopSPSignal.refresh();
+    closedLoopErrorSignal.refresh();
+    positionSignal.refresh();
+    velocitySignal.refresh();
+    accelerationSignal.refresh();
+    voltageSignal.refresh();
+    currentSignal.refresh();
+  }
+
   /** Registers the motor's signals with the LogManager */
   @SuppressWarnings("unchecked")
   private void addLog() {

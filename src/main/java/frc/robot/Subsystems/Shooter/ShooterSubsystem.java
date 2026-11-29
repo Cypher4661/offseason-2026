@@ -33,6 +33,8 @@ public class ShooterSubsystem extends SubsystemBase {
     this.shooterMotorRight2 = ShooterConstants.Shooter.shooterMotorRight2;
     ((TalonFX) this.shooterMotorRight2).setControl(new Follower(ShooterConstants.Shooter.shooterMotorLeft1Config.id, MotorAlignmentValue.Opposed));
     Encoder = new DutyCycleEncoder(8);
+    calibrateFromEncoder();
+
     SmartDashboard.putData("Shooter", this);
   }
 
@@ -131,8 +133,13 @@ public class ShooterSubsystem extends SubsystemBase {
 
   @Override
   public void periodic() {
-    calibrateFromEncoder();
+    shooterMotorLeft1.refresh();
+    shooterMotorRight1.refresh(); 
+    shooterMotorRight1.refresh();
+    shooterMotorLeft2.refresh();
+    angleMotor.refresh();
     getDistanceFromHub();
+  
   }
 
 

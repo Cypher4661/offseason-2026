@@ -163,4 +163,6 @@ public interface MotorInterface extends Sendable {
      * Stops the motor immediately and disables control.
      */
     void stop();
+
+    void refresh();
 }

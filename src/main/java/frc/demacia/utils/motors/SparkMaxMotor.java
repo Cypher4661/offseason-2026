@@ -475,4 +475,7 @@ public class SparkMaxMotor extends SparkMax implements MotorInterface {
       stopMotor();
       controlMode = ControlMode.DISABLE;
   }
+  public void refresh() {
+  }
+
 }

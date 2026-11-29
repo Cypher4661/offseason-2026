@@ -30,6 +30,7 @@ public class IntakeSubsystem extends SubsystemBase {
 
 
     this.encoder = new DutyCycleEncoder(IntakeConstants.encoderChannel);
+    calibrateOpeningMotorFromEncoder();
     SmartDashboard.putData("Intake", this);
   }
 
@@ -77,8 +78,9 @@ public class IntakeSubsystem extends SubsystemBase {
 
   @Override
   public void periodic() {
-    calibrateOpeningMotorFromEncoder();
-
+    openingMotor.refresh();
+    rightMotor.refresh();
+    leftMotor.refresh();
   }
   
 }
