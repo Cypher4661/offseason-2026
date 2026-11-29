@@ -54,6 +54,11 @@ public class IntakeSubsystem extends SubsystemBase {
     if (!isOpeningMotorCalibrated) {
       double angle = getEncoderAbsoluteAngle();
       openingMotor.setEncoderPosition(Math.toRadians(angle - IntakeConstants.openingMotorOffsetAngle));
+      openingMotor.refresh();
+      SmartDashboard.putString("Intake Debug", "calibrate - angle=" + angle + 
+          ", offset=" + IntakeConstants.openingMotorOffsetAngle + 
+          ", setTo " + Math.toRadians(angle - IntakeConstants.openingMotorOffsetAngle) + 
+          ", encoderPosition=" + openingMotor.getCurrentPosition());
       isOpeningMotorCalibrated = true;
     }
   }
