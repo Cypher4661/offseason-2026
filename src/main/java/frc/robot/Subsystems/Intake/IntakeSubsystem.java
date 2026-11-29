@@ -7,6 +7,8 @@ import frc.demacia.utils.motors.TalonFXMotor;
 import com.ctre.phoenix6.controls.Follower;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.MotorAlignmentValue;
+
+import edu.wpi.first.util.sendable.SendableBuilder;
 import edu.wpi.first.wpilibj.DutyCycleEncoder;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 
@@ -26,7 +28,9 @@ public class IntakeSubsystem extends SubsystemBase {
     rightMotor = new TalonFXMotor(IntakeConstants.rightMotorConfig);
     ((TalonFX) rightMotor).setControl(new Follower(IntakeConstants.leftMotorConfig.id, MotorAlignmentValue.Opposed));
 
+
     this.encoder = new DutyCycleEncoder(IntakeConstants.encoderChannel);
+    SmartDashboard.putData("Intake", this);
   }
 
   public void setOpeningMotorPower(double power) {
@@ -60,12 +64,17 @@ public class IntakeSubsystem extends SubsystemBase {
   public double getEncoderAbsoluteAngle() {
     return (encoder.get() * 360.0) / (54.0/22.0);
   }
+  @Override
+  public void initSendable(SendableBuilder builder) {
+    builder.setSmartDashboardType("Intake");
+    builder.addDoubleProperty("Opening Motor Position", () -> Math.toDegrees(getOpeningMotorPosition()), null);
+    builder.addDoubleProperty("Encoder Absolute Angle", () -> getEncoderAbsoluteAngle(), null);
+  }
 
   @Override
   public void periodic() {
     calibrateOpeningMotorFromEncoder();
-    SmartDashboard.putNumber(" abs Intake", getEncoderAbsoluteAngle());
-    SmartDashboard.putNumber("Intake Motor Position", getOpeningMotorPosition());
+
   }
   
 }
