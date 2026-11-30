@@ -1,6 +1,6 @@
 package frc.robot.Subsystems.Swerve;
 
-import com.ctre.phoenix6.CANBus;
+//import com.ctre.phoenix6.CANBus;
 
 import edu.wpi.first.math.geometry.Translation2d;
 import frc.demacia.utils.motors.TalonFXConfig;
@@ -26,7 +26,7 @@ public class ModuleConfig {
     public Canbus canbus;
     public Translation2d posion = Translation2d.kZero;
 
-    public ModuleConfig(String name, int moduleID, int driveID, int steerID, int canCoderID, double diameter, double canCoderOffset, Canbus canbuse) {
+    public ModuleConfig(String name, int moduleID, int driveID, int steerID, int canCoderID, double diameter, double canCoderOffset, Canbus canbus) {
         this.Name = name;
         this.ModuleID = moduleID;
         this.DriveID = driveID;
@@ -34,10 +34,10 @@ public class ModuleConfig {
         this.CanCoderID = canCoderID;
         this.Diameter = diameter;
         this.CanCoderOffset = canCoderOffset;
-        this.canbus = canbuse;
+        this.canbus = canbus;
         //this.cypherCANivore = cypherCANivore;
 
-        DriveConfig = new TalonFXConfig(driveID, Canbus.CANIvore, name + " Drive")
+        DriveConfig = new TalonFXConfig(driveID, canbus, name + " Drive")
             .withBrake(true)
             .withInvert(IsDriveInverted)
             .withMeterMotor(GearRatioDrive, diameter)
@@ -47,7 +47,7 @@ public class ModuleConfig {
             .withRampTime(0.2)
             .withMotionParam(720, 1200, 2000);
         
-        SteerConfig = new TalonFXConfig(steerID, Canbus.CANIvore, name + " Steer")
+        SteerConfig = new TalonFXConfig(steerID, canbus, name + " Steer")
             .withBrake(true)
             .withInvert(IsSteerInverted)
             .withMeterMotor(GearRatioSteer, diameter)
@@ -58,7 +58,7 @@ public class ModuleConfig {
             .withMotionParam(720, 1200, 2000)
             .withMaxPositionError(2);
 
-        CanCoderConfig = new CancoderConfig(canCoderID, Canbus.CANIvore, name + " Cancoder");
+        CanCoderConfig = new CancoderConfig(canCoderID, canbus, name + " Cancoder");
             
     }
 
