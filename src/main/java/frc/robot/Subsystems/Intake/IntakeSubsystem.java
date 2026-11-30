@@ -37,6 +37,7 @@ public class IntakeSubsystem extends SubsystemBase {
   public void setOpeningMotorPower(double power) {
     openingMotor.setDuty(power);
   }
+  
 
   public void setOpeningMotorPosition(double position) {
     openingMotor.setPositionVoltage(position);

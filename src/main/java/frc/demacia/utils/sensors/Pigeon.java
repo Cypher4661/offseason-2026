@@ -143,6 +143,17 @@ public class Pigeon extends Pigeon2 implements SensorInterface{
             LogManager.log(name + " have a fault: " + getFaultField().getValue());
         }
     }
+    public void refresh() {
+        yawSignal.refresh();
+        pitchSignal.refresh();
+        rollSignal.refresh();
+        xVelocitySignal.refresh();
+        yVelocitySignal.refresh();
+        zVelocitySignal.refresh();
+        xAccelerationSignal.refresh();
+        yAccelerationSignal.refresh();
+        zAccelerationSignal.refresh();
+    }
 
     @SuppressWarnings({ "unchecked", "unlikely-arg-type" })
     private void addLog() {

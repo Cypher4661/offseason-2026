@@ -11,8 +11,8 @@ public class IntakeConstants {
         .withRadiansMotor((54.0/22.0)*15.0)
         .withBrake(true)
         .withInvert(true)
-        .withPID(2, 0.0, 0.01, 0.0, 0.0, 0.0, 0.0)
-        .withMaxPositionError(3)
+        .withPID(4, 0.0, 0.01, 0.05, 0.0, 0.0, 0.0)
+        .withMaxPositionError(1)
         .withCurrent(40)
         .withVolts(12);
   public static final double openingMotorOffsetAngle = -199.90627566432354;

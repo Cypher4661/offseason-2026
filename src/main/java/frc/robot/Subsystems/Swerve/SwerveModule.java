@@ -127,6 +127,12 @@ public class SwerveModule implements Sendable {
         setDriveVelocity(vel);
     }
 
+    public void refresh(){
+        DriveMotor.refresh();
+        SteerMotor.refresh();
+        CanCoder.refresh();
+    }
+
       @Override
     public void initSendable(SendableBuilder builder){
         builder.addDoubleProperty("Abs", this::getAbsoluteAngle, null);

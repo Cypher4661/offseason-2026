@@ -96,6 +96,11 @@ public class Cancoder extends CANcoder implements AnalogSensorInterface {
         AnalogSensorInterface.super.setName(name);
         this.name = name;
     }
+    public void refresh() {
+        positionSignal.refresh();
+        absPositionSignal.refresh();
+        velocitySignal.refresh();
+    }
 
     private void setStatusSignals() {
         positionSignal = getPosition();

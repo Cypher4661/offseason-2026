@@ -305,6 +305,11 @@ public class ChassisSubsystem extends SubsystemBase {
         pose = PoseEstimator.getEstimatedPosition();
         Field.setRobotPose(pose);
         PreparingToShoot = RobotDataCenter.iWantToShoot;
+        modules[0].refresh();
+        modules[1].refresh();
+        modules[2].refresh();
+        modules[3].refresh();
+        Gyro.refresh();
     }
 
     @Override
