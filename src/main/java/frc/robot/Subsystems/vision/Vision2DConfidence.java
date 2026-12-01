@@ -102,18 +102,18 @@ public class Vision2DConfidence extends SubsystemBase {
     builder.addDoubleProperty("BotX with confidence", () -> pose.getX(), null);
     builder.addDoubleProperty("BotY with confidence", () -> pose.getY(), null);
     builder.addDoubleProperty("BotRotation with confidence", () -> pose.getRotation().getDegrees(), null);
-    builder.addBooleanProperty("Camera1 tv", () -> camera1.getTV(), null);
-    builder.addBooleanProperty("Camera2 tv", () -> camera2.getTV(), null);
-    builder.addDoubleProperty("Camera1 confidence", () -> confidence1, null);
-    builder.addDoubleProperty("Camera2 confidence", () -> confidence2, null);
-    builder.addDoubleProperty("Camera1 distance", () -> camera1.getDistFromCamera(), null);
-    builder.addDoubleProperty("Camera2 distance", () -> camera2.getDistFromCamera(), null);
-    builder.addDoubleProperty("Camera1 X", () -> camera1.pose.getX(), null);
-    builder.addDoubleProperty("Camera1 Y", () -> camera1.pose.getY(), null);
-    builder.addDoubleProperty("Camera2 X", () -> camera2.pose.getX(), null);
-    builder.addDoubleProperty("Camera2 Y", () -> camera2.pose.getY(), null);
-    builder.addDoubleProperty("Camera1 Rotation", () -> camera1.pose.getRotation().getDegrees(), null);
-    builder.addDoubleProperty("Camera2 Rotation", () -> camera2.pose.getRotation().getDegrees(), null);
+    builder.addBooleanProperty("Camera " + camera1.camera.getName() + " tv", () -> camera1.getTV(), null);
+    builder.addBooleanProperty("Camera " + camera2.camera.getName() + " tv", () -> camera2.getTV(), null);
+    builder.addDoubleProperty("Camera " + camera1.camera.getName() + " confidence", () -> confidence1, null);
+    builder.addDoubleProperty("Camera " + camera2.camera.getName() + " confidence", () -> confidence2, null);
+    builder.addDoubleProperty("Camera " + camera1.camera.getName() + " distance", () -> camera1.getDistFromCamera(), null);
+    builder.addDoubleProperty("Camera " + camera2.camera.getName() + " distance", () -> camera2.getDistFromCamera(), null);
+    builder.addDoubleProperty("Camera " + camera1.camera.getName() + " X", () -> camera1.pose.getX(), null);
+    builder.addDoubleProperty("Camera " + camera1.camera.getName() + " Y", () -> camera1.pose.getY(), null);
+    builder.addDoubleProperty("Camera " + camera2.camera.getName() + " X", () -> camera2.pose.getX(), null);
+    builder.addDoubleProperty("Camera " + camera2.camera.getName() + " Y", () -> camera2.pose.getY(), null);
+    builder.addDoubleProperty("Camera " + camera1.camera.getName() + " Rotation", () -> camera1.pose.getRotation().getDegrees(), null);
+    builder.addDoubleProperty("Camera " + camera2.camera.getName() + " Rotation", () -> camera2.pose.getRotation().getDegrees(), null);
 
   }
 }

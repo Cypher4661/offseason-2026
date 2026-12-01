@@ -132,10 +132,16 @@ public class SwerveModule implements Sendable {
         SteerMotor.refresh();
         CanCoder.refresh();
     }
-
+    public double getSteerAngledeg(){
+        return Math.toDegrees(getSteerAngle());
+    }
+    
       @Override
     public void initSendable(SendableBuilder builder){
         builder.addDoubleProperty("Abs", this::getAbsoluteAngle, null);
+        builder.addDoubleProperty("Steer", this::getSteerAngle, null);
+        builder.addDoubleProperty("SteerDeg", this::getSteerAngledeg, null);
+        
     }
 
 }

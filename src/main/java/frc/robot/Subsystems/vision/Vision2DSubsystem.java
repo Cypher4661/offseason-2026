@@ -15,15 +15,17 @@ import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.networktables.NetworkTable;
 import edu.wpi.first.networktables.NetworkTableInstance;
 import edu.wpi.first.util.sendable.SendableBuilder;
+import edu.wpi.first.wpilibj.smartdashboard.Field2d;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.demacia.utils.chassis.Chassis;
 import frc.demacia.vision.utils.LimelightHelpers;
 import frc.demacia.vision.utils.VisionConstants;
 import frc.robot.Constants;
+import frc.robot.Subsystems.Swerve.ChassisSubsystem;
 
 public class Vision2DSubsystem extends SubsystemBase {
-  private Camera camera;
+  public Camera camera;
   //private Field2d CamField = new Field2d();
   private NetworkTable table;
   private AHRS gyro;
@@ -47,10 +49,14 @@ public class Vision2DSubsystem extends SubsystemBase {
   private double dist;
   private double alpha;
   private double height;
+
+  public ChassisSubsystem chassis;
+  private Field2d camField;
   
-  public Vision2DSubsystem(Camera camera) {
+  public Vision2DSubsystem(Camera camera, ChassisSubsystem chassis) {
     super();
     this.camera = camera;
+    this.chassis = chassis;
     table = NetworkTableInstance.getDefault().getTable(camera.getTableName());
     botStats2d = table.getEntry("t2d").getDoubleArray(new double[16]);
 
@@ -154,7 +160,7 @@ public Translation2d getVisionPose() {
         Rotation2d.fromDegrees(camToTagYaw + camera.getYaw()));
     // Add camera offset to get robot center to tag vector
     robotToTag = (camera.getbotPose().toTranslation2d()
-        .plus(cameraToTag).rotateBy(Chassis.getInstance().getGyroAngle()));
+        .plus(cameraToTag));
         //.rotateBy(Chassis.getInstance().getGyroAngle());
     return robotToTag;
   }
@@ -164,9 +170,9 @@ public Translation2d getVisionPose() {
       return 0.0;
     }
 
-    double deltaHeight = Constants.VisionConstants.TAG_HEIGHT[id] - camera.getHeight();
+    double deltaHeight = 1.12395 - camera.getHeight();
     double alpha = Math.toRadians(camera.getPitch() + camToTagPitch);
-    double distance = Math.abs(deltaHeight / Math.tan(alpha)) / Math.cos((Math.toRadians(camToTagYaw)));
+    double distance = Math.abs(deltaHeight / (Math.tan(alpha) * Math.cos((Math.toRadians(camToTagYaw)))));
 
 
     return distance;    
@@ -177,13 +183,12 @@ public Translation2d getVisionPose() {
       // TODO Auto-generated method stub
       super.initSendable(builder);
 
-      builder.addDoubleProperty("BotX", () -> pose.getX(), null);
-      builder.addDoubleProperty("BotY", () -> pose.getY(), null);
-      builder.addDoubleProperty("pitch", () -> getCameraToTagPitch(), null);
-      builder.addDoubleProperty("yaw", () -> getCameraToTagYaw(), null);
-      builder.addDoubleProperty("tagCount", () -> getTagCount(), null);
-      builder.addDoubleProperty("distance from " + camera.getTableName(), () -> getDistFromCamera(), null);
-      builder.addBooleanProperty(camera.getTableName() + " - Tv", () -> getTV(), null);
-      builder.addIntegerProperty("Tag in view of " + camera.getTableName(), () ->  id, null);
+      builder.addDoubleProperty("pitch "+ camera.getName(), () -> getCameraToTagPitch(), null);
+      builder.addDoubleProperty("yaw "+ camera.getName(), () -> getCameraToTagYaw(), null);
+      builder.addDoubleProperty("tagCount "+ camera.getName(), () -> getTagCount(), null);
+      builder.addIntegerProperty("Tag in view of " + camera.getName(), () ->  id, null);
+      builder.addDoubleProperty("dist "+ camera.getName(), () -> getDistFromCamera(), null);
+      builder.addDoubleProperty("cam height "+ camera.getName(), () -> camera.getHeight(), null);
+      builder.addDoubleProperty("bot pitch "+ camera.getName(), () -> camera.getPitch(), null);
   }
 }

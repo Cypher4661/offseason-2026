@@ -10,19 +10,19 @@ public class SwerveConstants {
         public static final double GearRatioSteer = 150 / 7.0;
         public static final double GearRatioDrive = 6.75;
         public static final double SteerDriveRatio = 2.44E-3*Math.PI / 2*Math.PI; // in meters per encoder tick
-        public static final double FR_CancoderOffset = 2.445165375889712; // in radians
-        public static final double FL_CancoderOffset = -2.705942109830271; // in radians
-        public static final double BL_CancoderOffset =0.5031456984264903; // in radians
-        public static final double BR_CancoderOffset = 0.7271068934577939; // in radians
+        public static final double FR_CancoderOffset = 2.4344275103745123; // in radians
+        public static final double FL_CancoderOffset = -2.709010071406042; // in radians
+        public static final double BL_CancoderOffset = 0.5138835639416898; // in radians
+        public static final double BR_CancoderOffset = 0.7133010663668231; // in radians
         
     }
 
     public static class ChassisConstants {
         public static final ModuleConfig[] ModulesConfig = {
-            new ModuleConfig("Front_Right", ChassisConstants.FR_ModulesID, ChassisConstants.FR_DriveID, ChassisConstants.FR_SteerID, ChassisConstants.FR_CancoderID, ModuleConstants.Diameter, ModuleConstants.FR_CancoderOffset, ChassisConstants.CANBUS),
-            new ModuleConfig("Front_Left", ChassisConstants.FL_ModulesID, ChassisConstants.FL_DriveID, ChassisConstants.FL_SteerID, ChassisConstants.FL_CancoderID, ModuleConstants.Diameter, ModuleConstants.FL_CancoderOffset, ChassisConstants.CANBUS),
-            new ModuleConfig("Back_Left", ChassisConstants.BL_ModulesID, ChassisConstants.BL_DriveID, ChassisConstants.BL_SteerID, ChassisConstants.BL_CancoderID, ModuleConstants.Diameter, ModuleConstants.BL_CancoderOffset, ChassisConstants.CANBUS),
-            new ModuleConfig("Back_Right", ChassisConstants.BR_ModulesID, ChassisConstants.BR_DriveID, ChassisConstants.BR_SteerID, ChassisConstants.BR_CancoderID, ModuleConstants.Diameter, ModuleConstants.BR_CancoderOffset, ChassisConstants.CANBUS)
+            new ModuleConfig("Front_Right", ChassisConstants.FR_ModulesID, ChassisConstants.FR_DriveID, ChassisConstants.FR_SteerID, ChassisConstants.FR_CancoderID, ModuleConstants.Diameter, ModuleConstants.FR_CancoderOffset, Canbus.Rio),
+            new ModuleConfig("Front_Left", ChassisConstants.FL_ModulesID, ChassisConstants.FL_DriveID, ChassisConstants.FL_SteerID, ChassisConstants.FL_CancoderID, ModuleConstants.Diameter, ModuleConstants.FL_CancoderOffset, Canbus.Rio),
+            new ModuleConfig("Back_Left", ChassisConstants.BL_ModulesID, ChassisConstants.BL_DriveID, ChassisConstants.BL_SteerID, ChassisConstants.BL_CancoderID, ModuleConstants.Diameter, ModuleConstants.BL_CancoderOffset, Canbus.Rio),
+            new ModuleConfig("Back_Right", ChassisConstants.BR_ModulesID, ChassisConstants.BR_DriveID, ChassisConstants.BR_SteerID, ChassisConstants.BR_CancoderID, ModuleConstants.Diameter, ModuleConstants.BR_CancoderOffset, Canbus.Rio)
         };
         public static final int FR_ModulesID = 1;
         public static final int FL_ModulesID = 2;

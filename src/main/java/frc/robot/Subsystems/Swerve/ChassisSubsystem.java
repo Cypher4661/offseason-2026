@@ -309,6 +309,7 @@ public class ChassisSubsystem extends SubsystemBase {
         modules[1].refresh();
         modules[2].refresh();
         modules[3].refresh();
+
         Gyro.refresh();
     }
 
@@ -316,6 +317,8 @@ public class ChassisSubsystem extends SubsystemBase {
     public void initSendable(SendableBuilder builder) {
         builder.addDoubleProperty("Heading", () -> getHeading().getDegrees(), null);
         builder.addDoubleProperty("Gyro", () -> getGyroAngle().getDegrees(), null);
+        
+ 
     }
 
 }

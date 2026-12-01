@@ -50,7 +50,7 @@ public class ModuleConfig {
         SteerConfig = new TalonFXConfig(steerID, canbus, name + " Steer")
             .withBrake(true)
             .withInvert(IsSteerInverted)
-            .withMeterMotor(GearRatioSteer, diameter)
+            .withRadiansMotor(GearRatioSteer)
             .withCurrent(20)
             .withVolts(10)
             .withPID(0.65, 0, 0, 0, 0, 0, 0)

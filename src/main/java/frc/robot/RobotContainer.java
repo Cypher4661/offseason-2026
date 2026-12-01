@@ -25,7 +25,7 @@ import frc.robot.Subsystems.Shooter.KickerSubsystem;
 public class RobotContainer implements Sendable{
   public static ChassisSubsystem chassis = new ChassisSubsystem();
   public CommandXboxController DriveController = new CommandXboxController(0);
-  public static Vision2DSubsystem Vision2DBag;
+  public static Vision2DSubsystem Vision2DTag;
   public static Vision2DConfidence visionConfidence;
   private final ShooterSubsystem shooter;
   private final KickerSubsystem kicker;
@@ -47,8 +47,8 @@ public class RobotContainer implements Sendable{
     SmartDashboard.putData("Auto Chooser", autoChooser);
     SmartDashboard.putData("Scheduler", CommandScheduler.getInstance());
     SmartDashboard.putData("RobotContainer", this);
-    Vision2DBag = new Vision2DSubsystem(Constants.VisionConstants.flywheelCameraBag);
-    visionConfidence = new Vision2DConfidence(Vision2DBag, Vision2DBag, chassis);
+    Vision2DTag = new Vision2DSubsystem(Constants.VisionConstants.flywheelCameraTag, chassis);
+    visionConfidence = new Vision2DConfidence(Vision2DTag, Vision2DTag, chassis);
     shooter = new ShooterSubsystem();
     kicker = new KickerSubsystem();
     intake = new IntakeSubsystem();

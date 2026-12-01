@@ -33,7 +33,7 @@ public class ShooterSubsystem extends SubsystemBase {
     this.shooterMotorRight2 = ShooterConstants.Shooter.shooterMotorRight2;
     ((TalonFX) this.shooterMotorRight2).setControl(new Follower(ShooterConstants.Shooter.shooterMotorLeft1Config.id, MotorAlignmentValue.Opposed));
     Encoder = new DutyCycleEncoder(8);
-    calibrateFromEncoder();
+   
 
     SmartDashboard.putData("Shooter", this);
   }
@@ -101,7 +101,7 @@ public class ShooterSubsystem extends SubsystemBase {
   }
 
   public void calibrateFromEncoder() {
-    if (isCalibrated == false) {
+    if (isCalibrated == false && isEncoderConnected()) {
       
       makeAngleToZero((getAbsoluteAngle() - ShooterConstants.Angle.offsetAngle));
        isCalibrated = true;
@@ -139,7 +139,7 @@ public class ShooterSubsystem extends SubsystemBase {
     shooterMotorLeft2.refresh();
     angleMotor.refresh();
     getDistanceFromHub();
-  
+     calibrateFromEncoder();
   }
 
 

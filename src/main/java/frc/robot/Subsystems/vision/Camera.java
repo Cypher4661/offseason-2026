@@ -14,11 +14,11 @@ public class Camera {
     private String tableName;
     private Rotation3d rotation;
 
-    public Camera(String name, Translation3d botPose, Rotation3d rotation, String tableName) {
+    public Camera(String name, Translation3d botPose, Rotation3d rotation) {
         this.name = name;
         this.botPose = botPose;
         this.rotation = rotation;
-        this.tableName = "limelight-" + tableName;
+        this.tableName = "limelight-" + name;
     }
 
     public Translation3d getbotPose() {
@@ -30,7 +30,8 @@ public class Camera {
     }
 
     public double getPitch() {
-        return this.rotation.getX();
+        //return this.rotation.getY();
+        return Math.toDegrees(this.rotation.getY());
     }
 
     public double getYaw() {
