@@ -29,7 +29,7 @@ import frc.robot.Subsystems.Shooter.KickerSubsystem;
 public class RobotContainer implements Sendable{
   public static ChassisSubsystem chassis = new ChassisSubsystem();
   public CommandXboxController DriveController = new CommandXboxController(0);
-  public CommandXboxController pidcontroller = new CommandXboxController(2);
+  public static CommandXboxController pidcontroller = new CommandXboxController(2);
   public static Vision2DSubsystem Vision2DTag;
   public static Vision2DConfidence visionConfidence;
   private final ShooterSubsystem shooter;
@@ -39,7 +39,7 @@ public class RobotContainer implements Sendable{
   public static Robot robot;
   
   public static double CYCLE_TIME = 0.02;
-  public static double SHOOTER_TARGET_POWER = 0.0;
+
 
   private final SendableChooser<Command> autoChooser;
   
@@ -63,7 +63,7 @@ public class RobotContainer implements Sendable{
     shooter.setDefaultCommand(new ShooterCommand(shooter));
     indexer.setDefaultCommand(new indexerKickerCommand(indexer, kicker));
     intake.setDefaultCommand(new intakeCommand(intake));
-    SHOOTER_TARGET_POWER = pidcontroller.getRightY();
+    
     shooter.setDefaultCommand(new pidshooter(shooter));
 
     new EventTrigger("OpenIntake").whileTrue(new openIntake(intake));

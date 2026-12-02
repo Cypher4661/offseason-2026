@@ -150,7 +150,8 @@ public class ShooterSubsystem extends SubsystemBase {
     if(calibrateCycles == 100) {
       isCalibrated = false;
       calibrateFromEncoder();
-    }  }
+    }
+    }
 
 
   @Override

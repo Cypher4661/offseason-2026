@@ -16,7 +16,7 @@ public class pidshooter extends Command {
   /** Creates a new pidshooter. targetPower is duty cycle from -1.0 to 1.0. */
   public pidshooter(ShooterSubsystem shooter) {
     this.shooter = shooter;
-    this.targetPower = RobotContainer.SHOOTER_TARGET_POWER;
+    this.targetPower = RobotContainer.pidcontroller.getRightY();
     addRequirements(shooter);
   }
 
