@@ -34,8 +34,9 @@ public class Camera {
         return Math.toDegrees(this.rotation.getY());
     }
 
+    /** Camera yaw on the robot in DEGREES (positive = turned left / CCW). */
     public double getYaw() {
-        return this.rotation.getZ();
+        return Math.toDegrees(this.rotation.getZ());
     }
 
     public Rotation3d getRotation() {

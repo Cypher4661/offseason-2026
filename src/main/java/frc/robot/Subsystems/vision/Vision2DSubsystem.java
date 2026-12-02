@@ -28,7 +28,6 @@ public class Vision2DSubsystem extends SubsystemBase {
   public Camera camera;
   //private Field2d CamField = new Field2d();
   private NetworkTable table;
-  private AHRS gyro;
   private Translation2d visionEstimate;
   private double[] botStats2d;
   public Pose2d pose = new Pose2d();
@@ -60,10 +59,6 @@ public class Vision2DSubsystem extends SubsystemBase {
     table = NetworkTableInstance.getDefault().getTable(camera.getTableName());
     botStats2d = table.getEntry("t2d").getDoubleArray(new double[16]);
 
-    // Initialize and reset the NavX gyro
-    gyro = new AHRS(NavXComType.kMXP_SPI);
-    gyro.reset();
-
     // Push the field object to the dashboard
     visionEstimate = getVisionPose();
     if (visionEstimate != null) {
@@ -74,16 +69,16 @@ public class Vision2DSubsystem extends SubsystemBase {
 
   
   public void cameraUpdate() {
-    // Grab the estimate using your preferred method
-    visionEstimate = getVisionPose();
+    // Read the NEW camera values first, then compute the pose from them
     botStats2d = table.getEntry("t2d").getDoubleArray(new double[16]);
-    if (botStats2d != null && botStats2d.length >= 4) {
-      camToTagYaw = table.getEntry("tx").getDouble(0.0); // Index 0 is the horizontal angle to the target (tx)
-      camToTagPitch = table.getEntry("ty").getDouble(0.0); // Index 1 is the vertical angle to the target (ty)
-    }
+    // Limelight tx is positive when the tag is to the RIGHT in the image.
+    // WPILib angles are positive counter-clockwise (to the LEFT), so tx must be negated.
+    camToTagYaw = -table.getEntry("tx").getDouble(0.0);
+    camToTagPitch = table.getEntry("ty").getDouble(0.0);
     id = (int) table.getEntry("tid").getDouble(-1.0); // Get the ID of the detected tag
- 
-    
+
+    visionEstimate = getVisionPose();
+
 
     // Update the dashboard widget if we see at least 1 tag
     if (visionEstimate != null && getTV()) {
