@@ -29,7 +29,7 @@ import frc.robot.Subsystems.Shooter.KickerSubsystem;
 public class RobotContainer implements Sendable{
   public static ChassisSubsystem chassis = new ChassisSubsystem();
   public CommandXboxController DriveController = new CommandXboxController(0);
-  public static CommandXboxController pidcontroller = new CommandXboxController(2);
+  
   public static Vision2DSubsystem Vision2DTag;
   public static Vision2DConfidence visionConfidence;
   private final ShooterSubsystem shooter;

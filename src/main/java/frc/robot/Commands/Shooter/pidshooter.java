@@ -5,6 +5,7 @@
 package frc.robot.Commands.Shooter;
 
 import edu.wpi.first.wpilibj2.command.Command;
+import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import frc.robot.RobotContainer;
 import frc.robot.Subsystems.Shooter.ShooterSubsystem;
 
@@ -12,11 +13,12 @@ import frc.robot.Subsystems.Shooter.ShooterSubsystem;
 public class pidshooter extends Command {
   private final ShooterSubsystem shooter;
   private final double targetPower;
+  public  CommandXboxController pidcontroller = new CommandXboxController(2);
 
   /** Creates a new pidshooter. targetPower is duty cycle from -1.0 to 1.0. */
   public pidshooter(ShooterSubsystem shooter) {
     this.shooter = shooter;
-    this.targetPower = RobotContainer.pidcontroller.getRightY();
+    this.targetPower = pidcontroller.getRightY();
     addRequirements(shooter);
   }
 
