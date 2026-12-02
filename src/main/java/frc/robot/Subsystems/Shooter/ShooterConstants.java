@@ -33,8 +33,8 @@ public class ShooterConstants {
     public static final double minimumDegree = 0.0;
     public static final double maximumDegree = 29.0;
     public static final double toleranceAngle = 2.0;
-    public static final double offsetAngle = 8.29264229962375;
-    public static final double gearRatio = (130.0/16.0) *5.0 *(32/18);
+    public static final double offsetAngle = 8;
+    public static final double gearRatio = (130.0/16.0) *5.0 *(32/18)*1.45;
     public static final SparkMaxConfig angleMotorConfig = new SparkMaxConfig(26, "Angle")
         
         .withRadiansMotor(gearRatio)

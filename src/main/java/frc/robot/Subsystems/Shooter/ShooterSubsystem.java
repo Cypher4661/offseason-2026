@@ -9,6 +9,7 @@ import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.demacia.utils.motors.MotorInterface;
 import frc.robot.RobotContainer;
 import frc.robot.RobotDataCenter;
+import frc.robot.Subsystems.Intake.IntakeConstants;
 
 import com.ctre.phoenix6.controls.Follower;
 import com.ctre.phoenix6.hardware.TalonFX;
@@ -19,6 +20,7 @@ public class ShooterSubsystem extends SubsystemBase {
   private final MotorInterface shooterMotorLeft1,shooterMotorRight1,shooterMotorLeft2,shooterMotorRight2,angleMotor;
   private final DutyCycleEncoder Encoder;
   public boolean isShooting = false, isCalibrated = false;
+  private int calibrateCycles = 0;
   public double distanceFromHub, targetVelocity, targetAngle, x, y;
 
   public ShooterSubsystem() {
@@ -104,10 +106,16 @@ public class ShooterSubsystem extends SubsystemBase {
     if (isCalibrated == false && isEncoderConnected()) {
       
       makeAngleToZero((getAbsoluteAngle() - ShooterConstants.Angle.offsetAngle));
+      angleMotor.refresh();
        isCalibrated = true;
     }
 
   }
+
+
+
+
+
 
   public boolean isEncoderConnected() {
     boolean isConnected = Encoder.isConnected();
@@ -139,8 +147,11 @@ public class ShooterSubsystem extends SubsystemBase {
     shooterMotorLeft2.refresh();
     angleMotor.refresh();
     getDistanceFromHub();
-     calibrateFromEncoder();
-  }
+    calibrateCycles ++;
+    if(calibrateCycles == 100) {
+      isCalibrated = false;
+      calibrateFromEncoder();
+    }  }
 
 
   @Override
