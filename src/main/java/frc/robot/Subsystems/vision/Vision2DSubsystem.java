@@ -73,8 +73,8 @@ public class Vision2DSubsystem extends SubsystemBase {
     botStats2d = table.getEntry("t2d").getDoubleArray(new double[16]);
     // Limelight tx is positive when the tag is to the RIGHT in the image.
     // WPILib angles are positive counter-clockwise (to the LEFT), so tx must be negated.
-    camToTagYaw = -table.getEntry("tx").getDouble(0.0);
-    camToTagPitch = table.getEntry("ty").getDouble(0.0);
+    camToTagYaw = -botStats2d[4];
+    camToTagPitch = botStats2d[5];
     id = (int) table.getEntry("tid").getDouble(-1.0); // Get the ID of the detected tag
 
     visionEstimate = getVisionPose();
