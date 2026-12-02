@@ -4,6 +4,7 @@ import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.util.sendable.SendableBuilder;
 import edu.wpi.first.wpilibj.DutyCycleEncoder;
 import edu.wpi.first.wpilibj.Encoder;
+import edu.wpi.first.wpilibj.XboxController;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.demacia.utils.motors.MotorInterface;
@@ -22,6 +23,7 @@ public class ShooterSubsystem extends SubsystemBase {
   public boolean isShooting = false, isCalibrated = false;
   private int calibrateCycles = 0;
   public double distanceFromHub, targetVelocity, targetAngle, x, y;
+  public XboxController controller = new XboxController(2);
 
   public ShooterSubsystem() {
     super();
@@ -151,6 +153,7 @@ public class ShooterSubsystem extends SubsystemBase {
       isCalibrated = false;
       calibrateFromEncoder();
     }
+    setShooterPower(controller.getRightY());
     }
 
 

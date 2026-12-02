@@ -64,7 +64,7 @@ public class RobotContainer implements Sendable{
     indexer.setDefaultCommand(new indexerKickerCommand(indexer, kicker));
     intake.setDefaultCommand(new intakeCommand(intake));
     
-    shooter.setDefaultCommand(new pidshooter(shooter));
+  
 
     new EventTrigger("OpenIntake").whileTrue(new openIntake(intake));
     NamedCommands.registerCommand("OpenIntake", new openIntake(intake));
