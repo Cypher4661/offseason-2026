@@ -393,6 +393,7 @@ public class TalonFXMotor extends TalonFX implements MotorInterface {
     return value != null ? value : 0.0;
   }
 
+  
   @Override
   public double getCurrentClosedLoopError() {
     Double value = closedLoopErrorSignal.getDouble();

@@ -1,5 +1,6 @@
 package frc.robot;
 
+import frc.robot.Auto.openIntake;
 import frc.robot.Commands.Indexer.indexerKickerCommand;
 import frc.robot.Commands.Intake.intakeCommand;
 import frc.robot.Commands.Shooter.ShooterCommand;
@@ -9,6 +10,8 @@ import frc.robot.Subsystems.vision.Vision2DConfidence;
 import frc.robot.Subsystems.vision.Vision2DSubsystem;
 
 import com.pathplanner.lib.auto.AutoBuilder;
+import com.pathplanner.lib.auto.NamedCommands;
+import com.pathplanner.lib.events.EventTrigger;
 
 import edu.wpi.first.util.sendable.Sendable;
 import edu.wpi.first.util.sendable.SendableBuilder;
@@ -58,17 +61,22 @@ public class RobotContainer implements Sendable{
     indexer.setDefaultCommand(new indexerKickerCommand(indexer, kicker));
     intake.setDefaultCommand(new intakeCommand(intake));
 
-    
+    new EventTrigger("OpenIntake").whileTrue(new openIntake(intake));
+    NamedCommands.registerCommand("OpenIntake", new openIntake(intake));
   }
 
   private void configureBindings() {
     DriveController.rightBumper().toggleOnTrue(new InstantCommand(() -> {RobotDataCenter.iWantToShoot = !RobotDataCenter.iWantToShoot;}));
     DriveController.leftBumper().toggleOnTrue(new InstantCommand(() -> {RobotDataCenter.openIntake = !RobotDataCenter.openIntake;}));
     DriveController.a().toggleOnTrue(new InstantCommand(() -> {RobotDataCenter.spinIntake = !RobotDataCenter.spinIntake;}));
+    DriveController.back().toggleOnTrue(new InstantCommand(() -> chassis.setZeroHeading()));
   }
+    
 
   public Command getAutonomousCommand() {
-    return autoChooser.getSelected();
+    //return autoChooser.getSelected();
+    //return chassis.followPath("RRR");
+    return chassis.followAuto("RRR");
   }
 
   @Override

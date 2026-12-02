@@ -109,6 +109,8 @@ public class RobotDataCenter implements Sendable {
             return;
         }
 
+        isRed = SmartDashboard.getBoolean("IsRed2", false);
+
        
         boolean firstAllianceRed = isRed;
         try {
@@ -172,6 +174,7 @@ public class RobotDataCenter implements Sendable {
         builder.addDoubleProperty("Hub Heading", () -> hubHeading, null);
         builder.addBooleanProperty("Is Red", () -> isRed, this::setAllianceColor);
         builder.addStringProperty("State", () -> state.toString(), null);
+        
 
         SendableChooser<CastomState> stateChooser = new SendableChooser<>();
 

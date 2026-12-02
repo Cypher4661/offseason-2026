@@ -24,6 +24,7 @@ import edu.wpi.first.wpilibj.smartdashboard.Field2d;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.InstantCommand;
+import edu.wpi.first.wpilibj2.command.RunCommand;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import frc.demacia.utils.sensors.Pigeon;
@@ -46,6 +47,7 @@ public class ChassisSubsystem extends SubsystemBase {
     public SwerveModule BL;
     public SwerveModule BR;
     public Pigeon Gyro;
+    public boolean isRed = false;
     //public Pigeon2 Gyro2;
 
     public ChassisSubsystem() {
@@ -74,9 +76,13 @@ public class ChassisSubsystem extends SubsystemBase {
         SmartDashboard.putData("Stpo Chassis", new InstantCommand(()-> stopChassis(), this));
         SmartDashboard.putData("set Brake", new InstantCommand(() -> setBrake(true)).ignoringDisable(true));
         SmartDashboard.putData("Chassis set Coast Command", new InstantCommand(() -> setCoast(true)).ignoringDisable(true));
-        //SmartDashboard.putData("Set 90 Degrees", new RunCommand(() -> setAllModulesTo(0.5 * Math.PI), this));
-        //SmartDashboard.putData("Set 0 Degrees", new RunCommand(() -> setAllModulesTo(0), this));
-        //SmartDashboard.putData("Set 95 Degrees", new RunCommand(() -> setAllModulesTo(Math.toRadians(95)), this));
+        //isRed = SmartDashboard.getBoolean("IsRed2", false);
+        SmartDashboard.putData("Set 90 Degrees", new RunCommand(() -> setAllModulesTo(0.5 * Math.PI)));
+        SmartDashboard.putData("Set 95 Degrees", new RunCommand(() -> setAllModulesTo(Math.toRadians(95))));
+        SmartDashboard.putData("Set 0 Degrees", new RunCommand(() -> setAllModulesTo(0)));
+        // SmartDashboard.putData("Set 90 Degrees", new InstantCommand(() -> setAllModulesTo(0.5 * Math.PI), this));
+        // SmartDashboard.putData("Set 0 Degrees", new InstantCommand(() -> setAllModulesTo(0), this));
+        // SmartDashboard.putData("Set 95 Degrees", new InstantCommand(() -> setAllModulesTo(Math.toRadians(95)), this));
         //SmartDashboard.putData("Set position to 1 on 4", new InstantCommand(() -> resetPose(new Pose2d(1, 4, getHeading()))));
 
         RobotConfig config = null;
@@ -296,6 +302,7 @@ public class ChassisSubsystem extends SubsystemBase {
     }
     public boolean isRed() {
         return RobotDataCenter.getIsRed();
+        //return isRed;
     }
 
     @Override
@@ -309,7 +316,6 @@ public class ChassisSubsystem extends SubsystemBase {
         modules[1].refresh();
         modules[2].refresh();
         modules[3].refresh();
-
         Gyro.refresh();
     }
 
@@ -317,8 +323,6 @@ public class ChassisSubsystem extends SubsystemBase {
     public void initSendable(SendableBuilder builder) {
         builder.addDoubleProperty("Heading", () -> getHeading().getDegrees(), null);
         builder.addDoubleProperty("Gyro", () -> getGyroAngle().getDegrees(), null);
-        
- 
     }
 
 }

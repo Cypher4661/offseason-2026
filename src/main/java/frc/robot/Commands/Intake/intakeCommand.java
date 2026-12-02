@@ -30,7 +30,7 @@ public class intakeCommand extends Command {
     if (RobotDataCenter.openIntake) {
       intake.setOpeningMotorPosition(Math.toRadians(120));
       if (RobotDataCenter.spinIntake) {
-        intake.setLeftMotorPower(-0.7);
+        intake.setLeftMotorPower(-0.4);
         RobotDataCenter.state = RobotDataCenter.State.INTAKE;
       } else {
         intake.setLeftMotorPower(0);

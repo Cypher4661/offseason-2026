@@ -5,6 +5,8 @@ import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import frc.demacia.utils.DemaciaUtils;
+import frc.robot.RobotContainer;
+import frc.robot.RobotDataCenter;
 import frc.robot.Subsystems.Swerve.ChassisSubsystem;
 import frc.robot.Subsystems.Swerve.SwerveConstants;
 
@@ -23,13 +25,16 @@ public class ChassisDrive extends Command {
         addRequirements(chassis);
         SmartDashboard.putBoolean("Use Stick", false);
         SmartDashboard.putBoolean("is Inverse", false);
+        SmartDashboard.putBoolean("IsRed2", false);
     }
 
     @Override
     public void execute() {
         // Decide which direction the robot will drive
         UseStick = SmartDashboard.getBoolean("Use Stick", false);
-        direction = DemaciaUtils.getIsRed() ? 1 : -1;
+        //direction = DemaciaUtils.getIsRed() ? 1 : -1;
+        //direction = RobotDataCenter.getIsRed() ? 1 : -1;
+        direction = SmartDashboard.getBoolean("IsRed2", false) ? 1 : -1;
         double joyX = controller.getLeftY() * direction;
         double joyY = controller.getLeftX() * direction;
 
@@ -40,8 +45,8 @@ public class ChassisDrive extends Command {
             rot = isInverse ? controller.getRightX() : -controller.getRightX();
         } else {
              // Calculate rotation from trigger axes
-            rot = controller.getLeftTriggerAxis() - controller.getRightTriggerAxis();
-            //rot = controller.getRightTriggerAxis() - controller.getLeftTriggerAxis();
+            //rot = controller.getLeftTriggerAxis() - controller.getRightTriggerAxis();
+            rot = controller.getRightTriggerAxis() - controller.getLeftTriggerAxis();
         }
 
         // calculate velocities based on joystick inputs and max speeds
