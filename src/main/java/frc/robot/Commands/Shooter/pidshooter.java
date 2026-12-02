@@ -5,6 +5,7 @@
 package frc.robot.Commands.Shooter;
 
 import edu.wpi.first.wpilibj2.command.Command;
+import frc.robot.RobotContainer;
 import frc.robot.Subsystems.Shooter.ShooterSubsystem;
 
 /* You should consider using the more terse Command factories API instead https://docs.wpilib.org/en/stable/docs/software/commandbased/organizing-command-based.html#defining-commands */
@@ -13,9 +14,9 @@ public class pidshooter extends Command {
   private final double targetPower;
 
   /** Creates a new pidshooter. targetPower is duty cycle from -1.0 to 1.0. */
-  public pidshooter(ShooterSubsystem shooter, double targetPower) {
+  public pidshooter(ShooterSubsystem shooter) {
     this.shooter = shooter;
-    this.targetPower = targetPower;
+    this.targetPower = RobotContainer.SHOOTER_TARGET_POWER;
     addRequirements(shooter);
   }
 

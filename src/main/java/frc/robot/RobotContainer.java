@@ -4,6 +4,7 @@ import frc.robot.Auto.openIntake;
 import frc.robot.Commands.Indexer.indexerKickerCommand;
 import frc.robot.Commands.Intake.intakeCommand;
 import frc.robot.Commands.Shooter.ShooterCommand;
+import frc.robot.Commands.Shooter.pidshooter;
 import frc.robot.Commands.Swerve.ChassisDrive;
 import frc.robot.Subsystems.Swerve.ChassisSubsystem;
 import frc.robot.Subsystems.vision.Vision2DConfidence;
@@ -28,6 +29,7 @@ import frc.robot.Subsystems.Shooter.KickerSubsystem;
 public class RobotContainer implements Sendable{
   public static ChassisSubsystem chassis = new ChassisSubsystem();
   public CommandXboxController DriveController = new CommandXboxController(0);
+  public CommandXboxController pidcontroller = new CommandXboxController(2);
   public static Vision2DSubsystem Vision2DTag;
   public static Vision2DConfidence visionConfidence;
   private final ShooterSubsystem shooter;
@@ -37,6 +39,7 @@ public class RobotContainer implements Sendable{
   public static Robot robot;
   
   public static double CYCLE_TIME = 0.02;
+  public static double SHOOTER_TARGET_POWER = 0.0;
 
   private final SendableChooser<Command> autoChooser;
   
@@ -60,6 +63,8 @@ public class RobotContainer implements Sendable{
     shooter.setDefaultCommand(new ShooterCommand(shooter));
     indexer.setDefaultCommand(new indexerKickerCommand(indexer, kicker));
     intake.setDefaultCommand(new intakeCommand(intake));
+    SHOOTER_TARGET_POWER = pidcontroller.getRightY();
+    shooter.setDefaultCommand(new pidshooter(shooter));
 
     new EventTrigger("OpenIntake").whileTrue(new openIntake(intake));
     NamedCommands.registerCommand("OpenIntake", new openIntake(intake));
@@ -70,6 +75,7 @@ public class RobotContainer implements Sendable{
     DriveController.leftBumper().toggleOnTrue(new InstantCommand(() -> {RobotDataCenter.openIntake = !RobotDataCenter.openIntake;}));
     DriveController.a().toggleOnTrue(new InstantCommand(() -> {RobotDataCenter.spinIntake = !RobotDataCenter.spinIntake;}));
     DriveController.back().toggleOnTrue(new InstantCommand(() -> chassis.setZeroHeading()));
+    
   }
     
 
