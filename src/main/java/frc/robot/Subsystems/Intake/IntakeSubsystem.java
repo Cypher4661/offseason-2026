@@ -88,7 +88,7 @@ public class IntakeSubsystem extends SubsystemBase {
     rightMotor.refresh();
     leftMotor.refresh();
     calibrateCycles ++;
-    if(encoder.isConnected()) {
+    if(calibrateCycles ==100) {
       isOpeningMotorCalibrated = false;
       calibrateOpeningMotorFromEncoder();
     }

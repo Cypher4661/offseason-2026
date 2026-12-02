@@ -18,7 +18,7 @@ public final class Constants {
 
     public static class VisionConstants {
 
-    public static final Camera flywheelCameraTag = new Camera("tag", new Translation3d(0,0.311369,0.39942084), new Rotation3d(0,Math.toRadians(27.0),0));
+    public static final Camera flywheelCameraTag = new Camera("tag", new Translation3d(0,0.311369,0.39942084), new Rotation3d(0,Math.toRadians(24.1),0));
     public static final Camera flywheelCameraBag = new Camera("bag", new Translation3d(0,0,0), new Rotation3d(0,Math.toRadians(32.16),0));
 
     public static final double WORST_RELIABLE_DIST = 4.0; // max distance for reliable pose estimation in meters

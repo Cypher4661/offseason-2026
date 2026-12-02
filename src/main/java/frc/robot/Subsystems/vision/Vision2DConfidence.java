@@ -87,7 +87,7 @@ public class Vision2DConfidence extends SubsystemBase {
     double c1 = confidence1 / confidence;
     double c2 = confidence2 / confidence;
     return new Pose2d(camera1.pose.getX() * c1 + camera2.pose.getX() * c2,
-        camera1.pose.getY() * c1 + camera2.pose.getY() * c2, new Rotation2d(chassis.getPose().getRotation().getRadians()));
+        camera1.pose.getY() * c1 + camera2.pose.getY() * c2, chassis.getHeading());
     //chassis.getPose().getRotation()
   }
 

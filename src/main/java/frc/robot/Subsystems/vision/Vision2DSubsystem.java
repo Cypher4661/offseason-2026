@@ -67,7 +67,7 @@ public class Vision2DSubsystem extends SubsystemBase {
     // Push the field object to the dashboard
     visionEstimate = getVisionPose();
     if (visionEstimate != null) {
-      pose = new Pose2d(visionEstimate.getX(), visionEstimate.getY(), new Rotation2d(0.0));
+      pose = new Pose2d(visionEstimate.getX(), visionEstimate.getY(), chassis.getHeading());
     }
     SmartDashboard.putData("Vision camera - " + camera.getTableName(), this);
   }
@@ -87,7 +87,7 @@ public class Vision2DSubsystem extends SubsystemBase {
 
     // Update the dashboard widget if we see at least 1 tag
     if (visionEstimate != null && getTV()) {
-      pose = new Pose2d(visionEstimate.getX(), visionEstimate.getY(), new Rotation2d(0.0));
+      pose = new Pose2d(visionEstimate.getX(), visionEstimate.getY(), chassis.getHeading());
     }
   }
 
@@ -154,14 +154,15 @@ public Translation2d getVisionPose() {
    * Accounts for camera offset from robot center
    * * @return Translation2d representing vector to tag
    */
+  
   public Translation2d getRobotToTagFieldRel() {
     // Convert camera measurements to vector
     cameraToTag = new Translation2d(getDistFromCamera(),
         Rotation2d.fromDegrees(camToTagYaw + camera.getYaw()));
     // Add camera offset to get robot center to tag vector
     robotToTag = (camera.getbotPose().toTranslation2d()
-        .plus(cameraToTag));
-        //.rotateBy(Chassis.getInstance().getGyroAngle());
+        .plus(cameraToTag)).rotateBy(chassis.getHeading());
+        
     return robotToTag;
   }
 
@@ -170,7 +171,7 @@ public Translation2d getVisionPose() {
       return 0.0;
     }
 
-    double deltaHeight = 1.12395 - camera.getHeight();
+    double deltaHeight = Constants.VisionConstants.TAG_HEIGHT[id] - camera.getHeight();
     double alpha = Math.toRadians(camera.getPitch() + camToTagPitch);
     double distance = Math.abs(deltaHeight / (Math.tan(alpha) * Math.cos((Math.toRadians(camToTagYaw)))));
 
