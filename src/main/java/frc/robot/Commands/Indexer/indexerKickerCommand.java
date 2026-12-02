@@ -37,6 +37,7 @@ public class indexerKickerCommand extends Command {
       kicker.setKickerPower(-0.2);
     }
     else{
+      
       indexer.setLeftMotorPower(0);
       kicker.stop();
     }

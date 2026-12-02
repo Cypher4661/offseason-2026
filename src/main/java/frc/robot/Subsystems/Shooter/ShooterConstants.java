@@ -16,7 +16,7 @@ public class ShooterConstants {
         .withMeterMotor(35.0/24.0 , 0.104)
         .withBrake(false)
         .withInvert(false)
-        .withPID(1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0)
+        .withPID(2, 0.0, 0.15, 0.0, 0, 0.0, 0.0)
         .withMaxPositionError(5)
         .withCurrent(40)
         .withVolts(12);
@@ -41,7 +41,7 @@ public class ShooterConstants {
         .withBrake(true)
         .withInvert(false)
         .withCurrent(40)
-        .withPID( 0, 1, 0.00, 0.05, 0, 0, 0, 0);
+        .withPID( 0, 1.2, 0.00, 0.05, 0, 0, 0, 0);
     public static final MotorInterface angleMotor = new SparkMaxMotor(angleMotorConfig);
 
   }

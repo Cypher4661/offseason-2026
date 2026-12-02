@@ -71,7 +71,6 @@ public class ShooterSubsystem extends SubsystemBase {
     this.targetVelocity = speed;
     shooterMotorLeft1.setVelocity(speed);
   }
-
   public double getAngleDeg() {
     return Math.toDegrees(angleMotor.getCurrentAngle());
   }

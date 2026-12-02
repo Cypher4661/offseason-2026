@@ -33,7 +33,7 @@ public class ShooterCommand extends Command {
   @Override
   public void execute() {
     iWantToShoot = RobotDataCenter.iWantToShoot;
-     if (iWantToShoot) {
+     if (true) {
       switch (RobotDataCenter.castomState) {
         case NONE:
           if (RobotDataCenter.area == RobotDataCenter.Area.ALLIANCE) {
