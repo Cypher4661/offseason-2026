@@ -29,6 +29,7 @@ import frc.robot.Subsystems.Shooter.KickerSubsystem;
 public class RobotContainer implements Sendable{
   public static ChassisSubsystem chassis = new ChassisSubsystem();
   public CommandXboxController DriveController = new CommandXboxController(0);
+  public  CommandXboxController pidshooter = new CommandXboxController(1);
   
   public static Vision2DSubsystem Vision2DTag;
   public static Vision2DConfidence visionConfidence;
@@ -61,6 +62,7 @@ public class RobotContainer implements Sendable{
     indexer = new IndexerSubsystem();
     chassis.setDefaultCommand(new ChassisDrive(chassis, DriveController));
     shooter.setDefaultCommand(new ShooterCommand(shooter));
+    //shooter.setDefaultCommand(new pidshooter(shooter, pidshooter));
     indexer.setDefaultCommand(new indexerKickerCommand(indexer, kicker));
     intake.setDefaultCommand(new intakeCommand(intake));
     
@@ -90,6 +92,8 @@ public class RobotContainer implements Sendable{
     builder.setSmartDashboardType("RobotContainer");
     builder.addBooleanProperty("isRed", () -> RobotDataCenter.getIsRed(), null);
     builder.addStringProperty("iWantToShoot", () -> String.valueOf(RobotDataCenter.iWantToShoot), null);
+    builder.addStringProperty("isShootingHeadingOK", () -> String.valueOf(RobotDataCenter.isShootingHeadingOK), null);
+    builder.addStringProperty("isReadyToShoot", () -> String.valueOf(RobotDataCenter.isReadyToShoot), null);
     builder.addStringProperty("openIntake", () -> String.valueOf(RobotDataCenter.openIntake), null);
     builder.addStringProperty("spinIntake", () -> String.valueOf(RobotDataCenter.spinIntake), null);
 

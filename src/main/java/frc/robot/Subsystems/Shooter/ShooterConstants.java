@@ -16,7 +16,8 @@ public class ShooterConstants {
         .withMeterMotor(35.0/24.0 , 0.104)
         .withBrake(false)
         .withInvert(false)
-        .withPID(2, 0.0, 0.15, 0.0, 0, 0.0, 0.0)
+        .withPID(0.3, 0.0, 0.0, 0.12665, 0.57, 0.06403, 0.0)
+        .withFeedForward(-0.004, 0.000)
         .withMaxPositionError(5)
         .withCurrent(40)
         .withVolts(12);

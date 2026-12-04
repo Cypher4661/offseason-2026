@@ -109,7 +109,7 @@ public class RobotDataCenter implements Sendable {
             return;
         }
 
-        isRed = SmartDashboard.getBoolean("IsRed2", false);
+     
 
        
         boolean firstAllianceRed = isRed;

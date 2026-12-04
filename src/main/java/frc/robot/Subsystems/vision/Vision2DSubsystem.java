@@ -75,8 +75,11 @@ public class Vision2DSubsystem extends SubsystemBase {
     // WPILib angles are positive counter-clockwise (to the LEFT), so tx must be negated.
     camToTagYaw = -botStats2d[4];
     camToTagPitch = botStats2d[5];
+    
     id = (int) table.getEntry("tid").getDouble(-1.0); // Get the ID of the detected tag
-
+    if (id < 0 || id >= VisionConstants.TAG_HEIGHT.length) {
+      id = -1; // Invalid tag ID, skip processing
+    }
     visionEstimate = getVisionPose();
 
 
@@ -162,10 +165,10 @@ public Translation2d getVisionPose() {
   }
 
   public double getDistFromCamera() {
-    if(id < 0){
+    if (id < 0 || id >= Constants.VisionConstants.TAG_HEIGHT.length) {
       return 0.0;
     }
-
+    
     double deltaHeight = Constants.VisionConstants.TAG_HEIGHT[id] - camera.getHeight();
     double alpha = Math.toRadians(camera.getPitch() + camToTagPitch);
     double distance = Math.abs(deltaHeight / (Math.tan(alpha) * Math.cos((Math.toRadians(camToTagYaw)))));

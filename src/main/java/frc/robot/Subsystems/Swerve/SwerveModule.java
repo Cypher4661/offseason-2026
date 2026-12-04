@@ -121,6 +121,9 @@ public class SwerveModule implements Sendable {
             diff = diff + Math.PI;
         }
         if(debug) SmartDashboard.putNumber("DEBUG Diff3", diff);
+        // cosine compensation: don't push the wheel while it is still turning toward the target angle,
+        // otherwise the robot slides sideways/forward while the modules rotate
+        vel *= Math.cos(diff);
         double steerAngle = SteerMotor.getCurrentPosition() + diff;
         setSteerAngle(steerAngle);
         if(debug) SmartDashboard.putNumber("DEBUG tgt", steerAngle);

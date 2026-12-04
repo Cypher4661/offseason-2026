@@ -10,6 +10,7 @@ import com.pathplanner.lib.util.FileVersionException;
 import java.io.IOException;
 import org.json.simple.parser.ParseException;
 
+import edu.wpi.first.math.VecBuilder;
 import edu.wpi.first.math.estimator.SwerveDrivePoseEstimator;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
@@ -50,6 +51,19 @@ public class ChassisSubsystem extends SubsystemBase {
     public boolean isRed = false;
     //public Pigeon2 Gyro2;
 
+    // Heading-to-hub aiming (P only). Overshoots -> lower KP. Too slow / stops short -> raise KP.
+    private static final double HEADING_KP = 4.0;
+    private static final double HEADING_MIN_OMEGA = 0.3; // rad/s
+    private static final double HEADING_MAX_OMEGA = 5.0;  // rad/s
+    private static final double HEADING_TOLERANCE = Math.toRadians(3);
+    // shooter faces the back of the robot (flywheel camera is mounted facing backward)
+    private static final Rotation2d SHOOTER_DIRECTION = Rotation2d.kPi;
+    // on this robot a positive omega turns clockwise (opposite to the gyro), same reason the
+    // triggers in ChassisDrive are right-left instead of left-right. So the correction is negated.
+    private static final double ROTATION_DIRECTION = -1;
+    // ignore vision updates when the robot rotates faster than this (rad/s)
+    private static final double MAX_ROTATION_FOR_VISION = 0.3;
+
     public ChassisSubsystem() {
         super();
         FR = new SwerveModule(SwerveConstants.ChassisConstants.ModulesConfig[0]);
@@ -76,7 +90,7 @@ public class ChassisSubsystem extends SubsystemBase {
         SmartDashboard.putData("Stpo Chassis", new InstantCommand(()-> stopChassis(), this));
         SmartDashboard.putData("set Brake", new InstantCommand(() -> setBrake(true)).ignoringDisable(true));
         SmartDashboard.putData("Chassis set Coast Command", new InstantCommand(() -> setCoast(true)).ignoringDisable(true));
-        //isRed = SmartDashboard.getBoolean("IsRed2", false);
+        
         SmartDashboard.putData("Set 90 Degrees", new RunCommand(() -> setAllModulesTo(0.5 * Math.PI)));
         SmartDashboard.putData("Set 95 Degrees", new RunCommand(() -> setAllModulesTo(Math.toRadians(95))));
         SmartDashboard.putData("Set 0 Degrees", new RunCommand(() -> setAllModulesTo(0)));
@@ -201,20 +215,37 @@ public class ChassisSubsystem extends SubsystemBase {
             }
             Translation2d toHub = HUB.minus(pos);
 
-            double wanted_angle = toHub.getAngle().minus(getHeading()).getRadians();
+            // the shooter is on the BACK of the robot, so the back (heading + 180) must face the hub
+            double wanted_angle = toHub.getAngle().plus(SHOOTER_DIRECTION).minus(getHeading()).getRadians();
+            if (Math.abs(wanted_angle) < HEADING_TOLERANCE) {
+                speeds.omegaRadiansPerSecond = 0;
+            }
+            else{
+                double omega = wanted_angle * HEADING_KP;
+                // not slower than MIN (so it doesn't crawl at the end), not faster than MAX
+                omega = Math.copySign(Math.min(Math.max(Math.abs(omega), HEADING_MIN_OMEGA), HEADING_MAX_OMEGA), omega);
+                speeds.omegaRadiansPerSecond = ROTATION_DIRECTION * omega;
+            }
 
-            speeds.omegaRadiansPerSecond = wanted_angle * 2;
-            RobotDataCenter.isShootingHeadingOK = Math.abs(wanted_angle) < Math.toRadians(10);
+            SmartDashboard.putNumber("Aim/ErrorDeg", Math.toDegrees(wanted_angle));
+            SmartDashboard.putNumber("Aim/Omega", speeds.omegaRadiansPerSecond);
+
+            RobotDataCenter.isShootingHeadingOK = Math.abs(wanted_angle) < HEADING_TOLERANCE;
 
         }
         else{
             RobotDataCenter.isShootingHeadingOK = false;
         }
-        
+
         if (Math.abs(speeds.vxMetersPerSecond) < 0.01 && Math.abs(speeds.vyMetersPerSecond) < 0.01
                 && Math.abs(speeds.omegaRadiansPerSecond) < 0.01) {
-            for (SwerveModule m : modules) {
-                m.setStop();
+            if (PreparingToShoot) {
+                // while aiming, cut drive only - keep steer holding its angle so modules don't go limp
+                setDrivePower(0);
+            } else {
+                for (SwerveModule m : modules) {
+                    m.setStop();
+                }
             }
         } else {
             ChassisSpeeds rspeeds = ChassisSpeeds.fromFieldRelativeSpeeds(speeds, getHeading());
@@ -276,7 +307,16 @@ public class ChassisSubsystem extends SubsystemBase {
         PoseEstimator.resetPosition(getGyroAngle(), getModulePositions(), pose);
     }
     public void addVisionMeasurement(Pose2d visionPose, double time) {
-        PoseEstimator.addVisionMeasurement(visionPose, time);
+        // camera images are a bit old - while the robot is turning, the position from vision is wrong
+        // and makes the aim chase it (swinging). Only use vision when the robot is almost not rotating.
+        double rotationSpeed = Math.abs(getChassisSpeedsFieldRel().omegaRadiansPerSecond);
+        SmartDashboard.putNumber("Vision/RotationSpeed", rotationSpeed);
+        if (rotationSpeed > MAX_ROTATION_FOR_VISION) {
+            return;
+        }
+        // vision only gives X/Y here (its rotation is just our own gyro heading),
+        // so don't let it correct the heading at all - huge std dev on theta
+        PoseEstimator.addVisionMeasurement(visionPose, time, VecBuilder.fill(0.9, 0.9, 1e6));
         pose = PoseEstimator.getEstimatedPosition();
         Field.setRobotPose(pose);
         SmartDashboard.putString("VisionUpdated",
@@ -307,16 +347,17 @@ public class ChassisSubsystem extends SubsystemBase {
 
     @Override
     public void periodic() {
-        Rotation2d gyro = getGyroAngle();
-        PoseEstimator.update(gyro, getModulePositions());
-        pose = PoseEstimator.getEstimatedPosition();
-        Field.setRobotPose(pose);
-        PreparingToShoot = RobotDataCenter.iWantToShoot;
+        // refresh sensors BEFORE reading them, otherwise heading is one loop stale
         modules[0].refresh();
         modules[1].refresh();
         modules[2].refresh();
         modules[3].refresh();
         Gyro.refresh();
+        Rotation2d gyro = getGyroAngle();
+        PoseEstimator.update(gyro, getModulePositions());
+        pose = PoseEstimator.getEstimatedPosition();
+        Field.setRobotPose(pose);
+        PreparingToShoot = RobotDataCenter.iWantToShoot;
     }
 
     @Override

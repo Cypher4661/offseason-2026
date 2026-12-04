@@ -23,7 +23,7 @@ public class ShooterSubsystem extends SubsystemBase {
   public boolean isShooting = false, isCalibrated = false;
   private int calibrateCycles = 0;
   public double distanceFromHub, targetVelocity, targetAngle, x, y;
-  public XboxController controller = new XboxController(2);
+
 
   public ShooterSubsystem() {
     super();
@@ -153,7 +153,7 @@ public class ShooterSubsystem extends SubsystemBase {
       isCalibrated = false;
       calibrateFromEncoder();
     }
-    setShooterPower(controller.getRightY());
+
     }
 
 

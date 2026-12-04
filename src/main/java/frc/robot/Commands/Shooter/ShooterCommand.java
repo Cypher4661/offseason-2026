@@ -15,8 +15,8 @@ import frc.robot.Subsystems.Shooter.ShooterConstants;
 public class ShooterCommand extends Command {
   private final ShooterSubsystem shooter;
 
-  private double speed = 10;
-  private double angle = 60;
+  private double speed = 5;
+  private double angle = 20;
   double targetSpeed = 0;
   double targetAngle = 0;
   Pose2d pose;
@@ -33,7 +33,7 @@ public class ShooterCommand extends Command {
   @Override
   public void execute() {
     iWantToShoot = RobotDataCenter.iWantToShoot;
-     if (true) {
+     if (iWantToShoot ) {
       switch (RobotDataCenter.castomState) {
         case NONE:
           if (RobotDataCenter.area == RobotDataCenter.Area.ALLIANCE) {
