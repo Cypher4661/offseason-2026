@@ -34,11 +34,9 @@ public class ShooterSubsystem extends SubsystemBase {
     this.angleMotor = ShooterConstants.Angle.angleMotor;
     this.shooterMotorLeft1 = ShooterConstants.Shooter.shooterMotorLeft1;
     this.shooterMotorRight1 = ShooterConstants.Shooter.shooterMotorRight1;
-    ((TalonFX) this.shooterMotorRight1).setControl(new Follower(ShooterConstants.Shooter.shooterMotorLeft1Config.id, MotorAlignmentValue.Opposed));
     this.shooterMotorLeft2 = ShooterConstants.Shooter.shooterMotorLeft2;
-    ((TalonFX) this.shooterMotorLeft2).setControl(new Follower(ShooterConstants.Shooter.shooterMotorLeft1Config.id, MotorAlignmentValue.Aligned));
     this.shooterMotorRight2 = ShooterConstants.Shooter.shooterMotorRight2;
-    ((TalonFX) this.shooterMotorRight2).setControl(new Follower(ShooterConstants.Shooter.shooterMotorLeft1Config.id, MotorAlignmentValue.Opposed));
+    applyFollowers();
     Encoder = new DutyCycleEncoder(8);
    
 
@@ -91,6 +89,7 @@ public class ShooterSubsystem extends SubsystemBase {
     }
     targetAngle = safeAngleRange(targetAngle, ShooterConstants.Angle.minimumDegree,
         ShooterConstants.Angle.maximumDegree);
+    this.targetAngle = targetAngle;
     angleMotor.setPositionVoltage(Math.toRadians(targetAngle));
   }
 
@@ -136,7 +135,15 @@ public class ShooterSubsystem extends SubsystemBase {
   }
 
   public double getTargetAngle() {
-    return SmartDashboard.getNumber("target angle", 65.0);
+    return targetAngle;
+  }
+
+  /** Same alignment as before: Right1 Opposed, Left2 Aligned, Right2 Opposed to the leader (ID 20). */
+  private void applyFollowers() {
+    int leader = ShooterConstants.Shooter.shooterMotorLeft1Config.id;
+    ((TalonFX) shooterMotorRight1).setControl(new Follower(leader, MotorAlignmentValue.Opposed));
+    ((TalonFX) shooterMotorLeft2).setControl(new Follower(leader, MotorAlignmentValue.Aligned));
+    ((TalonFX) shooterMotorRight2).setControl(new Follower(leader, MotorAlignmentValue.Opposed));
   }
 
   public double getDistanceFromHub() {
@@ -154,9 +161,14 @@ public class ShooterSubsystem extends SubsystemBase {
   @Override
   public void periodic() {
     shooterMotorLeft1.refresh();
-    shooterMotorRight1.refresh(); 
     shooterMotorRight1.refresh();
+    shooterMotorRight2.refresh();
     shooterMotorLeft2.refresh();
+    // a follower that rebooted (brownout / CAN drop) forgets it is a follower -> re-apply
+    if (((TalonFX) shooterMotorRight1).hasResetOccurred() | ((TalonFX) shooterMotorLeft2).hasResetOccurred()
+        | ((TalonFX) shooterMotorRight2).hasResetOccurred()) {
+      applyFollowers();
+    }
     angleMotor.refresh();
     getDistanceFromHub();
     // wait ~2 s after boot for the absolute encoder, then keep retrying until it succeeds
