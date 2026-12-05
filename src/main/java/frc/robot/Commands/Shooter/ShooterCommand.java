@@ -1,6 +1,7 @@
 package frc.robot.Commands.Shooter;
 
 import edu.wpi.first.math.MathUtil;
+import edu.wpi.first.math.filter.Debouncer;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.util.sendable.SendableBuilder;
@@ -16,8 +17,11 @@ import frc.robot.Subsystems.Shooter.ShooterConstants;
 public class ShooterCommand extends Command {
   private final ShooterSubsystem shooter;
 
-  private double speed = 5;
+  // SHOOT_TEST targets, set from the dashboard ("Shooter Command"): motor rps and hood degrees
+  private double speed = 0;
   private double angle = 20;
+  private final Debouncer readyDebouncer =
+      new Debouncer(ShooterConstants.Shooter.READY_DEBOUNCE_SEC, Debouncer.DebounceType.kRising);
   double targetSpeed = 0;
   double targetAngle = 0;
   Pose2d pose;
@@ -31,79 +35,78 @@ public class ShooterCommand extends Command {
     SmartDashboard.putData("Shooter Command", this);
   }
 
+  /** Distance the lookup tables expect: shooter exit -> hub centre (the website's definition). */
+  public static double shooterDistance(double robotCentreToHub) {
+    return Math.max(0.0, robotCentreToHub - ShooterConstants.Shooter.EXIT_BEHIND_CENTER_M);
+  }
+
   @Override
   public void execute() {
     iWantToShoot = RobotDataCenter.iWantToShoot;
-     if (iWantToShoot ) {
-      switch (RobotDataCenter.castomState) {
-        case NONE:
-          if (RobotDataCenter.area == RobotDataCenter.Area.ALLIANCE) {
-            if (RobotDataCenter.canShootHub()) {
-              targetSpeed = ShooterConstants.velocityLookup.distanceToVelocity.get(RobotDataCenter.hubDistance);
-              targetAngle = ShooterConstants.ShooterLookup.distanceToAngleDeg.get(RobotDataCenter.hubDistance);
-              RobotDataCenter.state = RobotDataCenter.State.SHOOT_HUB;
-            } else {
-              targetSpeed = 0.0;
-              targetAngle = ShooterConstants.Angle.minimumDegree;
 
-            }
-          } else {
-            double dis = RobotDataCenter.hubDistance + 1.5;
-            targetSpeed = ShooterConstants.velocityLookup.distanceToVelocity.get(dis);
-            targetAngle = ShooterConstants.ShooterLookup.distanceToAngleDeg.get(dis);
-            RobotDataCenter.state = RobotDataCenter.State.SHOOT_DELIVERY;
-          }
+    if (RobotDataCenter.castomState == RobotDataCenter.CastomState.EMERGENCY_STOP) {
+      // everything off (coast), never ready
+      shooter.stop();
+      targetSpeed = 0.0;
+      targetAngle = ShooterConstants.Angle.minimumDegree;
+      RobotDataCenter.state = RobotDataCenter.State.NONE;
+      RobotDataCenter.isReadyToShoot = false;
+      readyDebouncer.calculate(false);
+      return;
+    }
 
-          break;
-
-        case SHOOT_TOWER:
-          if (RobotDataCenter.canShootHub()) {
-            targetSpeed = 10;
-            targetAngle = 20;
-            RobotDataCenter.state = RobotDataCenter.State.SHOOT_TOWER;
-          }
-          break;
-        case SHOOT_TEST:
-
-          targetSpeed = speed;
-          targetAngle = angle;
-          RobotDataCenter.state = RobotDataCenter.State.SHOOT_TEST;
-          break;
-        case EMERGENCY_STOP:
-          shooter.stop();
-          targetAngle = ShooterConstants.Angle.minimumDegree;
-          targetSpeed = 0.0;
-          RobotDataCenter.state = RobotDataCenter.State.NONE;
-          break;
-        default:
-          targetAngle = ShooterConstants.Angle.minimumDegree;
-          targetSpeed = 0.0;
-          break;
-
-      }
-      // clamp to the hood's real range BEFORE commanding and checking, otherwise a target outside
-      // 0-29 is cut by setAngleDeg but the "at angle" check compares to the unclamped value -> never ready
-      targetAngle = MathUtil.clamp(targetAngle, ShooterConstants.Angle.minimumDegree,
-          ShooterConstants.Angle.maximumDegree);
-      shooter.setShooterVelocity(targetSpeed);
-      shooter.setAngleDeg(targetAngle);
-      // keep the flywheel spinning while our hub is inactive, but don't feed into it:
-      // the robot can fire the moment our shift starts. Delivery / test shots are not gated.
-      boolean hubShot = RobotDataCenter.state == RobotDataCenter.State.SHOOT_HUB
-          || RobotDataCenter.state == RobotDataCenter.State.SHOOT_TOWER;
-      boolean hubOk = !hubShot || RobotDataCenter.isHubActive();
-      RobotDataCenter.isReadyToShoot = shooter.isAtTargetVelocityLookUp(targetSpeed)
-          && shooter.attargetAngleLookUp(targetAngle) && RobotDataCenter.iWantToShoot && hubOk
-          // a stopped wheel is "at target 0" - never feed in emergency stop
-          && RobotDataCenter.castomState != RobotDataCenter.CastomState.EMERGENCY_STOP;
-    } else {
+    if (!iWantToShoot) {
       targetAngle = ShooterConstants.Angle.minimumDegree;
       targetSpeed = 0.0;
       shooter.setShooterVelocity(targetSpeed);
       shooter.setAngleDeg(targetAngle);
       RobotDataCenter.isReadyToShoot = false;
+      readyDebouncer.calculate(false);
+      return;
     }
 
+    switch (RobotDataCenter.castomState) {
+      case SHOOT_TOWER:
+        targetSpeed = ShooterConstants.Shooter.TOWER_RPS;
+        targetAngle = ShooterConstants.Shooter.TOWER_HOOD_DEG;
+        RobotDataCenter.state = RobotDataCenter.State.SHOOT_TOWER;
+        break;
+      case SHOOT_TEST:
+        targetSpeed = speed;
+        targetAngle = angle;
+        RobotDataCenter.state = RobotDataCenter.State.SHOOT_TEST;
+        break;
+      case NONE:
+      default: {
+        double dist = shooterDistance(RobotDataCenter.hubDistance);
+        if (RobotDataCenter.area != RobotDataCenter.Area.ALLIANCE) {
+          // delivery: lob toward our zone, 1.5 m past the hub
+          dist += 1.5;
+          RobotDataCenter.state = RobotDataCenter.State.SHOOT_DELIVERY;
+        } else {
+          RobotDataCenter.state = RobotDataCenter.State.SHOOT_HUB;
+        }
+        targetSpeed = ShooterConstants.velocityLookup.distanceToVelocity.get(dist);
+        targetAngle = ShooterConstants.ShooterLookup.distanceToAngleDeg.get(dist);
+        break;
+      }
+    }
+
+    // clamp to the hood's real range BEFORE commanding and checking, otherwise a target outside
+    // 0-29 is cut by setAngleDeg but the "at angle" check compares to the unclamped value -> never ready
+    targetAngle = MathUtil.clamp(targetAngle, ShooterConstants.Angle.minimumDegree,
+        ShooterConstants.Angle.maximumDegree);
+    shooter.setShooterVelocity(targetSpeed);
+    shooter.setAngleDeg(targetAngle);
+
+    // keep the flywheel spinning while our hub is inactive, but don't feed into it:
+    // the robot can fire the moment our shift starts. Delivery / test shots are not gated.
+    boolean hubShot = RobotDataCenter.state == RobotDataCenter.State.SHOOT_HUB
+        || RobotDataCenter.state == RobotDataCenter.State.SHOOT_TOWER;
+    boolean hubOk = !hubShot || RobotDataCenter.isHubActive();
+    // speed must stay in tolerance for READY_DEBOUNCE_SEC (no flicker while it overshoots/sags)
+    boolean speedOk = readyDebouncer.calculate(targetSpeed > 0 && shooter.isAtTargetVelocityLookUp(targetSpeed));
+    RobotDataCenter.isReadyToShoot = speedOk && shooter.attargetAngleLookUp(targetAngle) && hubOk;
   }
 
   @Override
@@ -119,7 +122,11 @@ public class ShooterCommand extends Command {
   @Override
   public void initSendable(SendableBuilder builder) {
     super.initSendable(builder);
-    builder.addDoubleProperty("Target Velocity", () -> speed, (value) -> speed = value);
-    builder.addDoubleProperty("Target Angle", () -> angle, (value) -> angle = value);
+    // used only in CustomState = SHOOT_TEST
+    builder.addDoubleProperty("Test Motor RPS", () -> speed, (value) -> speed = value);
+    builder.addDoubleProperty("Test Hood Deg", () -> angle, (value) -> angle = value);
+    builder.addDoubleProperty("Target Motor RPS", () -> targetSpeed, null);
+    builder.addDoubleProperty("Target Hood Deg", () -> targetAngle, null);
+    builder.addDoubleProperty("Shooter Distance", () -> shooterDistance(RobotDataCenter.hubDistance), null);
   }
 }

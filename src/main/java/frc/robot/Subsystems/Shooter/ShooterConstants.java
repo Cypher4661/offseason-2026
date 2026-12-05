@@ -11,13 +11,26 @@ import frc.demacia.utils.motors.MotorInterface;
 public class ShooterConstants {
 
   public static final class Shooter {
-    public static final double tolaranceVelocity = 1.0;
+    // UNITS: flywheel velocity is MOTOR rotations per second (rps), the same unit the shot-lookup
+    // website exports (MOTOR_RPS). No withMeterMotor -> SensorToMechanismRatio = 1.
+    // The old config was withMeterMotor(35/24, 0.104) = 4.4635 motor-rps per "m/s"; every gain below
+    // is the old tuned gain converted exactly (kP, kV, kA divided by 4.4635, kV2 by 4.4635^2, kS unchanged),
+    // so the motor behaves the same for the same physical speed.
+    public static final double OLD_MPS_TO_MOTOR_RPS = (35.0 / 24.0) / (Math.PI * 0.104); // 4.4635
+    public static final double tolaranceVelocity = 4.5; // motor rps (was 1.0 "m/s" = 4.46 rps)
+    /** Seconds the flywheel must stay inside the tolerance before it counts as ready. */
+    public static final double READY_DEBOUNCE_SEC = 0.1;
+    /** Distance (m) from robot centre back to the shooter exit, along the robot's back. MEASURE IT.
+     *  The website's distance is shooter exit -> hub centre; hubDistance is robot centre -> hub centre. */
+    public static final double EXIT_BEHIND_CENTER_M = 0.0;
+    public static final double TOWER_RPS = 10.0 * OLD_MPS_TO_MOTOR_RPS; // same physical speed as the old 10 "m/s"
+    public static final double TOWER_HOOD_DEG = 20.0;
     public static final TalonFXConfig shooterMotorLeft1Config = new TalonFXConfig(20, Canbus.CANIvore, "shooterMotorLeft1")
-        .withMeterMotor(35.0/24.0 , 0.104)
         .withBrake(false)
         .withInvert(false)
-        .withPID(0.3, 0.0, 0.0, 0.12665, 0.57, 0.06403, 0.0)
-        .withFeedForward(-0.004, 0.000)
+        .withPID(0.3 / OLD_MPS_TO_MOTOR_RPS, 0.0, 0.0, 0.12665, 0.57 / OLD_MPS_TO_MOTOR_RPS,
+            0.06403 / OLD_MPS_TO_MOTOR_RPS, 0.0)
+        .withFeedForward(-0.004 / (OLD_MPS_TO_MOTOR_RPS * OLD_MPS_TO_MOTOR_RPS), 0.000)
         .withMaxPositionError(5)
         .withCurrent(40)
         .withVolts(12);
@@ -52,7 +65,8 @@ public class ShooterConstants {
   }
 
   public static final class kicker {
-    public static final double KickerDuty = 0.5;
+    // negative = into the shooter (the direction the feed command has always used)
+    public static final double KickerDuty = -0.5;
     public static final TalonFXConfig kickerMotorLeftConfig = new TalonFXConfig(22, Canbus.CANIvore,"kickerMotorLeft")
         .withBrake(false)
         .withInvert(false)
@@ -68,39 +82,51 @@ public class ShooterConstants {
   public static final class ShooterLookup {
     public static final InterpolatingDoubleTreeMap distanceToAngleDeg = new InterpolatingDoubleTreeMap();
 
-    public static final double minDistance = 0.5;
-    public static final double maxDistance = 4.0;
+    public static final double minDistance = 1.5;
+    public static final double maxDistance = 6.0;
 
-    // HOOD degrees (0 = straight up, 29 = flattest), same convention as the shot-lookup website.
-    // Converted from the old launch-angle table (58-73 deg from horizontal) with hood = 90 - launch
-    // (website hood offset = 0), clamped to 0-29. The old values were never reached on the robot
-    // (the hood was always clamped to 29), so these are untested starting points: tune them.
+    // FROM THE SHOT-LOOKUP WEBSITE (Cypher 4661 Shot Lookup), 2026-12-05, mode "lowest speed that still
+    // enters steeply", default model (no logged shots yet: grip 0.85, Cd 0.47, hood offset 0).
+    // Key = distance shooter exit -> hub centre (m). Value = hood degrees (0 = straight up, 29 = flattest).
+    // To update: log test shots on the website, then paste its HOOD_DEG export here.
     static {
-
-      distanceToAngleDeg.put(1.45, 17.0); // was 73
-      distanceToAngleDeg.put(2.0, 22.0);  // was 68
-      distanceToAngleDeg.put(2.5, 25.0);  // was 65
-      distanceToAngleDeg.put(3.0, 24.0);  // was 66
-      distanceToAngleDeg.put(3.5, 27.0);  // was 63
-      distanceToAngleDeg.put(4.0, 28.0);  // was 62
-      distanceToAngleDeg.put(4.5, 29.0);  // was 59 (31, clamped)
-      distanceToAngleDeg.put(5.0, 29.0);  // was 58 (32, clamped)
-
+      distanceToAngleDeg.put(1.50, 19.80);
+      distanceToAngleDeg.put(1.75, 21.75);
+      distanceToAngleDeg.put(2.00, 23.45);
+      distanceToAngleDeg.put(2.25, 24.90);
+      distanceToAngleDeg.put(2.50, 26.25);
+      distanceToAngleDeg.put(2.75, 27.55);
+      distanceToAngleDeg.put(3.00, 28.50);
+      distanceToAngleDeg.put(3.25, 29.00);
+      distanceToAngleDeg.put(6.00, 29.00);
     }
   }
 
   public static final class velocityLookup {
     public static final InterpolatingDoubleTreeMap distanceToVelocity = new InterpolatingDoubleTreeMap();
 
+    // FROM THE SHOT-LOOKUP WEBSITE, same run as the hood table. Value = MOTOR rotations per second.
+    // To update: paste the website's MOTOR_RPS export here.
     static {
-      distanceToVelocity.put(1.45, 13.2);
-      distanceToVelocity.put(2.0, 13.8);
-      distanceToVelocity.put(2.5, 14.5);
-      distanceToVelocity.put(3.0, 15.0);
-      distanceToVelocity.put(3.5, 16.0);
-      distanceToVelocity.put(4.0, 17.0);
-      distanceToVelocity.put(4.5, 17.5);
-      distanceToVelocity.put(5.0, 18.3);
+      distanceToVelocity.put(1.50, 35.40);
+      distanceToVelocity.put(1.75, 36.43);
+      distanceToVelocity.put(2.00, 37.48);
+      distanceToVelocity.put(2.25, 38.55);
+      distanceToVelocity.put(2.50, 39.62);
+      distanceToVelocity.put(2.75, 40.66);
+      distanceToVelocity.put(3.00, 41.76);
+      distanceToVelocity.put(3.25, 42.93);
+      distanceToVelocity.put(3.50, 44.21);
+      distanceToVelocity.put(3.75, 45.48);
+      distanceToVelocity.put(4.00, 46.75);
+      distanceToVelocity.put(4.25, 48.00);
+      distanceToVelocity.put(4.50, 49.25);
+      distanceToVelocity.put(4.75, 50.49);
+      distanceToVelocity.put(5.00, 51.71);
+      distanceToVelocity.put(5.25, 52.93);
+      distanceToVelocity.put(5.50, 54.14);
+      distanceToVelocity.put(5.75, 55.33);
+      distanceToVelocity.put(6.00, 56.52);
     }
   }
 
