@@ -175,8 +175,13 @@ public class ChassisSubsystem extends SubsystemBase {
             module.stopModule();
         }
     }
+    /**
+     * Driver presses this with the robot facing AWAY from the driver station.
+     * Field heading is blue-origin: away from the blue wall = 0 deg, away from the red wall = 180 deg.
+     * (Before, it always set 0, so on red the field-relative driving was reversed after a reset.)
+     */
     public void setZeroHeading() {
-        resetPose(new Pose2d(pose.getTranslation(), Rotation2d.kZero));
+        resetPose(new Pose2d(pose.getTranslation(), isRed() ? Rotation2d.kPi : Rotation2d.kZero));
     }
     public void setModuleVelocity( double vel) {
         for (SwerveModule module : modules) {
