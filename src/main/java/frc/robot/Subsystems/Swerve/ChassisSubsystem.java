@@ -112,26 +112,17 @@ public class ChassisSubsystem extends SubsystemBase {
                 this::getPose, // Robot pose supplier
                 this::resetPose, // Method to reset odometry (will be called if your auto has a starting pose)
                 this::getChassisSpeedsRobotRel, // ChassisSpeeds supplier. MUST BE ROBOT RELATIVE
-                (speeds, feedforwards) -> setvelocitiesRobotRel(speeds), // Method that will drive the robot given ROBOT
-                                                                      // RELATIVE ChassisSpeeds. Also optionally outputs
-                                                                      // individual module feedforwards
+                // drives the robot given ROBOT RELATIVE speeds. PathPlanner's omega is counter-clockwise
+                // positive, this chassis is the opposite (see ROTATION_DIRECTION)
+                (speeds, feedforwards) -> setvelocitiesRobotRel(new ChassisSpeeds(speeds.vxMetersPerSecond,
+                        speeds.vyMetersPerSecond, ROTATION_DIRECTION * speeds.omegaRadiansPerSecond)),
                 new PPHolonomicDriveController( 
                         new PIDConstants(3, 0.0, 0.0), // Translation PID constants
                         new PIDConstants(3, 0.0, 0.0) // Rotation PID constants
                 ),
                 config, // The robot configuration
-                () -> { 
-                    // Boolean supplier that controls when the path will be mirrored for the red
-                    // alliance
-                    // This will flip the path being followed to the red side of the field.
-                    // THE ORIGIN WILL REMAIN ON THE BLUE SIDE
-
-                    var alliance = DriverStation.getAlliance();
-                    if (alliance.isPresent()) {
-                        return alliance.get() == DriverStation.Alliance.Red;
-                    }
-                    return false;
-                },
+                // paths are drawn on the blue side and flipped when we are red
+                RobotDataCenter::getIsRed,
                 this // Reference to this subsystem to set requirements
         );
     }
