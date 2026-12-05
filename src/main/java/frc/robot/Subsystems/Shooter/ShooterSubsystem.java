@@ -2,7 +2,9 @@ package frc.robot.Subsystems.Shooter;
 
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.util.sendable.SendableBuilder;
+import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.DutyCycleEncoder;
+import edu.wpi.first.wpilibj2.command.InstantCommand;
 import edu.wpi.first.wpilibj.Encoder;
 import edu.wpi.first.wpilibj.XboxController;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
@@ -22,6 +24,7 @@ public class ShooterSubsystem extends SubsystemBase {
   private final DutyCycleEncoder Encoder;
   public boolean isShooting = false, isCalibrated = false;
   private int calibrateCycles = 0;
+  private int uncalibratedWarnCycles = 0;
   public double distanceFromHub, targetVelocity, targetAngle, x, y;
 
 
@@ -40,6 +43,9 @@ public class ShooterSubsystem extends SubsystemBase {
    
 
     SmartDashboard.putData("Shooter", this);
+    // works while disabled too: rest the hood on its 0 deg stop, then press
+    SmartDashboard.putData("Shooter/Zero Hood Here",
+        new InstantCommand(this::zeroHoodHere).ignoringDisable(true).withName("Zero Hood Here"));
   }
 
 
@@ -159,9 +165,23 @@ public class ShooterSubsystem extends SubsystemBase {
       calibrateCycles++;
     } else if (!isCalibrated) {
       calibrateFromEncoder();
+      // loud warning in the Driver Station every ~5 s while the hood can't be used
+      if (!isCalibrated && uncalibratedWarnCycles++ % 250 == 0) {
+        DriverStation.reportWarning("HOOD NOT CALIBRATED: absolute encoder (DIO 8) not connected. "
+            + "Shooter will not fire. Fix the cable, or rest the hood on its 0 deg stop and press "
+            + "SmartDashboard 'Shooter/Zero Hood Here'.", false);
+      }
     }
 
     }
+
+  /** Manual fallback: call ONLY while the hood rests on its 0 deg (straight up) hard stop. */
+  public void zeroHoodHere() {
+    makeAngleToZero(ShooterConstants.Angle.minimumDegree);
+    angleMotor.refresh();
+    isCalibrated = true;
+    DriverStation.reportWarning("Hood zeroed manually at " + ShooterConstants.Angle.minimumDegree + " deg", false);
+  }
 
 
   @Override
