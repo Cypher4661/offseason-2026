@@ -23,8 +23,7 @@ public class KickerSubsystem extends SubsystemBase {
     this.kickerMotorleft = ShooterConstants.kicker.KickerMotorLeft;
     ((TalonFX) this.kickerMotorRight).setControl(new Follower(ShooterConstants.kicker.kickerMotorLeftConfig.id, MotorAlignmentValue.Opposed));
     
-    SmartDashboard.putNumber("kicker-Power", 0.0);
-    new InstantCommand( () -> { setKickerPower(SmartDashboard.getNumber("kicker-Power", 0.0));}).schedule();
+    // (removed: a boot-time command that drove the kicker from a leftover dashboard value)
     SmartDashboard.putData("kicker", this);
   }
 

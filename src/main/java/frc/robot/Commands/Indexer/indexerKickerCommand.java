@@ -37,7 +37,7 @@ public class indexerKickerCommand extends Command {
         || RobotDataCenter.castomState == RobotDataCenter.CastomState.SHOOT_TEST;
     if (iWantToShoot && RobotDataCenter.isReadyToShoot && aimOk) {
       indexer.setLeftMotorPower(0.5);
-      kicker.setKickerPower(-0.5);
+      kicker.feed(); // KickerDuty = -0.5, same direction as before
     }
     else{
       
