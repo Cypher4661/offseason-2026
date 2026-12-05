@@ -177,6 +177,11 @@ public class ShooterSubsystem extends SubsystemBase {
 
   /** Manual fallback: call ONLY while the hood rests on its 0 deg (straight up) hard stop. */
   public void zeroHoodHere() {
+    if (DriverStation.isEnabled()) {
+      // a mis-press mid-match would shift the hood zero and wreck every shot - disabled only
+      DriverStation.reportWarning("Zero Hood Here ignored: disable the robot first", false);
+      return;
+    }
     makeAngleToZero(ShooterConstants.Angle.minimumDegree);
     angleMotor.refresh();
     isCalibrated = true;
