@@ -2,15 +2,15 @@
   "version": "2025.0",
   "waypoints": [
     {
-      "anchor": {"x": 2.400, "y": 4.035},
+      "anchor": {"x": 3.590, "y": 4.035},
       "prevControl": null,
-      "nextControl": {"x": 2.150, "y": 4.600},
+      "nextControl": {"x": 2.850, "y": 4.100},
       "isLocked": false,
-      "linkedName": null
+      "linkedName": "Start Center"
     },
     {
       "anchor": {"x": 1.700, "y": 5.960},
-      "prevControl": {"x": 2.300, "y": 5.960},
+      "prevControl": {"x": 2.450, "y": 5.960},
       "nextControl": {"x": 1.350, "y": 5.960},
       "isLocked": false,
       "linkedName": null
@@ -20,7 +20,7 @@
       "prevControl": {"x": 1.000, "y": 5.960},
       "nextControl": null,
       "isLocked": false,
-      "linkedName": null
+      "linkedName": "Depot"
     }
   ],
   "rotationTargets": [
@@ -36,7 +36,7 @@
   "globalConstraints": {"maxVelocity": 4.3, "maxAcceleration": 5.5, "maxAngularVelocity": 540.0, "maxAngularAcceleration": 720.0, "nominalVoltage": 12.0, "unlimited": false},
   "goalEndState": {"velocity": 0, "rotation": 180.0},
   "reversed": false,
-  "folder": null,
+  "folder": "Center",
   "idealStartingState": {"velocity": 0, "rotation": 180.0},
   "useDefaultConstraints": false
 }

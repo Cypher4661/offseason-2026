@@ -1,7 +1,6 @@
 package frc.robot;
 
-import frc.robot.Auto.AimAndShoot;
-import frc.robot.Auto.openIntake;
+import frc.robot.Auto.AutoCommands;
 import frc.robot.Commands.Indexer.indexerKickerCommand;
 import frc.robot.Commands.Intake.intakeCommand;
 import frc.robot.Commands.Shooter.ShooterCommand;
@@ -12,8 +11,6 @@ import frc.robot.Subsystems.vision.Vision2DConfidence;
 import frc.robot.Subsystems.vision.Vision2DSubsystem;
 
 import com.pathplanner.lib.auto.AutoBuilder;
-import com.pathplanner.lib.auto.NamedCommands;
-import com.pathplanner.lib.events.EventTrigger;
 
 import edu.wpi.first.util.sendable.Sendable;
 import edu.wpi.first.util.sendable.SendableBuilder;
@@ -21,7 +18,6 @@ import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
-import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.InstantCommand;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import frc.robot.Subsystems.Shooter.ShooterSubsystem;
@@ -68,15 +64,8 @@ public class RobotContainer implements Sendable{
     
   
 
-    new EventTrigger("OpenIntake").whileTrue(new openIntake(intake));
-    NamedCommands.registerCommand("OpenIntake", new openIntake(intake));
-    // only raise flags, so the intake default command keeps running the mechanism
-    NamedCommands.registerCommand("IntakeStart", Commands.runOnce(() -> {
-      RobotDataCenter.openIntake = true;
-      RobotDataCenter.spinIntake = true;
-    }));
-    NamedCommands.registerCommand("AimAndShootPreload", new AimAndShoot(chassis).withTimeout(2.0));
-    NamedCommands.registerCommand("AimAndShoot", new AimAndShoot(chassis).withTimeout(2.5));
+    // all PathPlanner actions are in Auto/AutoCommands.java
+    AutoCommands.register(chassis, intake);
 
     // must be built after every named command is registered, otherwise the autos load without them
     autoChooser = AutoBuilder.buildAutoChooser();

@@ -4,11 +4,10 @@
     "type": "sequential",
     "data": {
       "commands": [
-        {"type": "path", "data": {"pathName": "CenterPreload"}},
-        {"type": "named", "data": {"name": "AimAndShootPreload"}},
         {"type": "path", "data": {"pathName": "CenterToDepot"}},
+        {"type": "wait", "data": {"waitTime": 0.5}},
         {"type": "path", "data": {"pathName": "CenterFromDepot"}},
-        {"type": "named", "data": {"name": "AimAndShoot"}},
+        {"type": "named", "data": {"name": "AimAndShootLong"}},
         {"type": "path", "data": {"pathName": "LeftOut2"}},
         {"type": "path", "data": {"pathName": "LeftBack2"}},
         {"type": "named", "data": {"name": "AimAndShoot"}}
@@ -16,6 +15,6 @@
     }
   },
   "resetOdom": true,
-  "folder": null,
+  "folder": "Competition",
   "choreoAuto": false
 }

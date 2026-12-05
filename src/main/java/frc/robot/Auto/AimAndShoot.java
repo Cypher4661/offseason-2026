@@ -31,6 +31,7 @@ public class AimAndShoot extends Command {
   @Override
   public void end(boolean interrupted) {
     RobotDataCenter.iWantToShoot = false;
+    RobotDataCenter.spinUpShooter = false;
     chassis.stopChassis();
   }
 }

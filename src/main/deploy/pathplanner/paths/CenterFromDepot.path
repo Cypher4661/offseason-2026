@@ -6,24 +6,26 @@
       "prevControl": null,
       "nextControl": {"x": 1.400, "y": 5.960},
       "isLocked": false,
-      "linkedName": null
+      "linkedName": "Depot"
     },
     {
       "anchor": {"x": 2.800, "y": 5.500},
       "prevControl": {"x": 2.100, "y": 5.600},
       "nextControl": null,
       "isLocked": false,
-      "linkedName": null
+      "linkedName": "Left Shoot"
     }
   ],
   "rotationTargets": [],
   "constraintZones": [],
   "pointTowardsZones": [],
-  "eventMarkers": [],
+  "eventMarkers": [
+    {"name": "SpinUp", "waypointRelativePos": 0.10, "endWaypointRelativePos": null, "command": {"type": "named", "data": {"name": "SpinUp"}}}
+  ],
   "globalConstraints": {"maxVelocity": 4.3, "maxAcceleration": 5.5, "maxAngularVelocity": 540.0, "maxAngularAcceleration": 720.0, "nominalVoltage": 12.0, "unlimited": false},
   "goalEndState": {"velocity": 0, "rotation": 141.3},
   "reversed": false,
-  "folder": null,
+  "folder": "Center",
   "idealStartingState": {"velocity": 0, "rotation": 180.0},
   "useDefaultConstraints": false
 }

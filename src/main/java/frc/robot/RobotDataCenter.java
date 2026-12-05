@@ -74,6 +74,7 @@ public class RobotDataCenter implements Sendable {
     public static boolean isReadyToShoot = false;
     public static boolean isShootingHeadingOK = false;
     public static boolean iWantToShoot = false;
+    public static boolean spinUpShooter = false;
     public static boolean openIntake = false;
     public static boolean spinIntake = false;
 

@@ -6,7 +6,7 @@
       "prevControl": null,
       "nextControl": {"x": 7.150, "y": 4.800},
       "isLocked": false,
-      "linkedName": null
+      "linkedName": "Left Sweep 2"
     },
     {
       "anchor": {"x": 6.200, "y": 5.560},
@@ -27,7 +27,7 @@
       "prevControl": {"x": 3.050, "y": 5.500},
       "nextControl": null,
       "isLocked": false,
-      "linkedName": null
+      "linkedName": "Left Shoot"
     }
   ],
   "rotationTargets": [
@@ -42,7 +42,7 @@
   "globalConstraints": {"maxVelocity": 4.3, "maxAcceleration": 5.5, "maxAngularVelocity": 540.0, "maxAngularAcceleration": 720.0, "nominalVoltage": 12.0, "unlimited": false},
   "goalEndState": {"velocity": 0, "rotation": 141.3},
   "reversed": false,
-  "folder": null,
+  "folder": "Left",
   "idealStartingState": {"velocity": 0, "rotation": -90.0},
   "useDefaultConstraints": false
 }
