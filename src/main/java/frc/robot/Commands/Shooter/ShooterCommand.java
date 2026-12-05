@@ -89,8 +89,9 @@ public class ShooterCommand extends Command {
       shooter.setAngleDeg(targetAngle);
       // keep the flywheel spinning while our hub is inactive, but don't feed into it:
       // the robot can fire the moment our shift starts. Delivery / test shots are not gated.
-      boolean hubOk = RobotDataCenter.state != RobotDataCenter.State.SHOOT_HUB
-          || RobotDataCenter.isHubActive();
+      boolean hubShot = RobotDataCenter.state == RobotDataCenter.State.SHOOT_HUB
+          || RobotDataCenter.state == RobotDataCenter.State.SHOOT_TOWER;
+      boolean hubOk = !hubShot || RobotDataCenter.isHubActive();
       RobotDataCenter.isReadyToShoot = shooter.isAtTargetVelocityLookUp(targetSpeed)
           && shooter.attargetAngleLookUp(targetAngle) && RobotDataCenter.iWantToShoot && hubOk;
     } else {
