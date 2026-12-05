@@ -17,9 +17,6 @@ import frc.robot.Subsystems.Shooter.ShooterConstants;
 public class ShooterCommand extends Command {
   private final ShooterSubsystem shooter;
 
-  // SHOOT_TEST targets, set from the dashboard ("Shooter Command"): motor rps and hood degrees
-  private double speed = 0;
-  private double angle = 20;
   private final Debouncer readyDebouncer =
       new Debouncer(ShooterConstants.Shooter.READY_DEBOUNCE_SEC, Debouncer.DebounceType.kRising);
   double targetSpeed = 0;
@@ -43,6 +40,11 @@ public class ShooterCommand extends Command {
   @Override
   public void execute() {
     iWantToShoot = RobotDataCenter.iWantToShoot;
+    boolean testMode = RobotDataCenter.castomState == RobotDataCenter.CastomState.SHOOT_TEST;
+    if (testMode) {
+      // keep the dashboard line live even before RB is pressed
+      ShotTester.update(shooterDistance(RobotDataCenter.hubDistance));
+    }
 
     if (RobotDataCenter.castomState == RobotDataCenter.CastomState.EMERGENCY_STOP) {
       // everything off (coast), never ready
@@ -72,8 +74,9 @@ public class ShooterCommand extends Command {
         RobotDataCenter.state = RobotDataCenter.State.SHOOT_TOWER;
         break;
       case SHOOT_TEST:
-        targetSpeed = speed;
-        targetAngle = angle;
+        // distance typed on the dashboard (or the robot's own) -> website tables + D-pad trim
+        targetSpeed = ShotTester.targetRps();
+        targetAngle = ShotTester.targetHood();
         RobotDataCenter.state = RobotDataCenter.State.SHOOT_TEST;
         break;
       case NONE:
@@ -107,6 +110,10 @@ public class ShooterCommand extends Command {
     // speed must stay in tolerance for READY_DEBOUNCE_SEC (no flicker while it overshoots/sags)
     boolean speedOk = readyDebouncer.calculate(targetSpeed > 0 && shooter.isAtTargetVelocityLookUp(targetSpeed));
     RobotDataCenter.isReadyToShoot = speedOk && shooter.attargetAngleLookUp(targetAngle) && hubOk;
+    if (testMode) {
+      // in SHOOT_TEST the feeder runs exactly when isReadyToShoot is true (no aim requirement)
+      ShotTester.track(RobotDataCenter.isReadyToShoot, shooter.getCurrentVelocity());
+    }
   }
 
   @Override
@@ -123,10 +130,7 @@ public class ShooterCommand extends Command {
   public void initSendable(SendableBuilder builder) {
     super.initSendable(builder);
     // used only in CustomState = SHOOT_TEST
-    // clamped: no reverse spin, and typing RPM instead of rps can't ask for full voltage
-    builder.addDoubleProperty("Test Motor RPS", () -> speed, (value) -> speed = MathUtil.clamp(value, 0, 90));
-    builder.addDoubleProperty("Test Hood Deg", () -> angle, (value) -> angle = MathUtil.clamp(value,
-        ShooterConstants.Angle.minimumDegree, ShooterConstants.Angle.maximumDegree));
+    // SHOOT_TEST inputs live under "Shot Test" (see ShotTester)
     builder.addDoubleProperty("Target Motor RPS", () -> targetSpeed, null);
     builder.addDoubleProperty("Target Hood Deg", () -> targetAngle, null);
     builder.addDoubleProperty("Shooter Distance", () -> shooterDistance(RobotDataCenter.hubDistance), null);

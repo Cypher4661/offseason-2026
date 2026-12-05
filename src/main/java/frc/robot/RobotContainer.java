@@ -4,6 +4,8 @@ import frc.robot.Auto.openIntake;
 import frc.robot.Commands.Indexer.indexerKickerCommand;
 import frc.robot.Commands.Intake.intakeCommand;
 import frc.robot.Commands.Shooter.ShooterCommand;
+import frc.robot.Commands.Shooter.ShotTester;
+import edu.wpi.first.wpilibj2.command.button.Trigger;
 import frc.robot.Commands.Shooter.pidshooter;
 import frc.robot.Commands.Swerve.ChassisDrive;
 import frc.robot.Subsystems.Swerve.ChassisSubsystem;
@@ -99,6 +101,20 @@ public class RobotContainer implements Sendable{
     DriveController.leftBumper().onTrue(new InstantCommand(() -> {RobotDataCenter.openIntake = !RobotDataCenter.openIntake;}));
     DriveController.a().onTrue(new InstantCommand(() -> {RobotDataCenter.spinIntake = !RobotDataCenter.spinIntake;}));
     DriveController.back().onTrue(new InstantCommand(() -> chassis.setZeroHeading()));
+
+    // ---- shooter test (only while CustomState = SHOOT_TEST) ----
+    // D-pad up/down = speed +/-1 rps, right/left = hood +/-1 deg,
+    // X = went in, B = short, Y = long (writes one row to /home/lvuser/shot_log.csv), Start = cancel last row
+    ShotTester.init();
+    Trigger test = new Trigger(() -> RobotDataCenter.castomState == RobotDataCenter.CastomState.SHOOT_TEST);
+    DriveController.povUp().and(test).onTrue(Commands.runOnce(ShotTester::rpsUp).ignoringDisable(true));
+    DriveController.povDown().and(test).onTrue(Commands.runOnce(ShotTester::rpsDown).ignoringDisable(true));
+    DriveController.povRight().and(test).onTrue(Commands.runOnce(ShotTester::hoodUp).ignoringDisable(true));
+    DriveController.povLeft().and(test).onTrue(Commands.runOnce(ShotTester::hoodDown).ignoringDisable(true));
+    DriveController.x().and(test).onTrue(Commands.runOnce(ShotTester::markIn).ignoringDisable(true));
+    DriveController.b().and(test).onTrue(Commands.runOnce(ShotTester::markShort).ignoringDisable(true));
+    DriveController.y().and(test).onTrue(Commands.runOnce(ShotTester::markLong).ignoringDisable(true));
+    DriveController.start().and(test).onTrue(Commands.runOnce(ShotTester::undo).ignoringDisable(true));
   }
 
   public Command getAutonomousCommand() {
