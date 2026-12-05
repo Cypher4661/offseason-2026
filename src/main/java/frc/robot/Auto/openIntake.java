@@ -8,7 +8,8 @@ public class openIntake extends Command {
   private final IntakeSubsystem intake;
   public openIntake(IntakeSubsystem IntakeSubsystem) {
     this.intake = IntakeSubsystem;
-    // Use addRequirements() here to declare subsystem dependencies.
+    // (not used by autos any more - RobotContainer uses the OpenIntake flag command instead)
+    addRequirements(intake); // without this it fought the default intakeCommand over the same motors
   }
 
   // Called when the command is initially scheduled.
@@ -24,7 +25,9 @@ public class openIntake extends Command {
 
   // Called once the command ends or is interrupted.
   @Override
-  public void end(boolean interrupted) {}
+  public void end(boolean interrupted) {
+    intake.setLeftMotorPower(0);
+  }
 
   // Returns true when the command should end.
   @Override

@@ -20,6 +20,7 @@ import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
+import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.InstantCommand;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import frc.robot.Subsystems.Shooter.ShooterSubsystem;
@@ -50,7 +51,10 @@ public class RobotContainer implements Sendable{
 
   public RobotContainer() {
     configureBindings();
-      autoChooser = AutoBuilder.buildAutoChooser();
+    // Named commands / event triggers MUST be registered before any auto is built,
+    // otherwise PathPlanner builds the autos without them.
+    registerAutoCommands();
+    autoChooser = AutoBuilder.buildAutoChooser("RRR"); // default = the auto that always ran before
     SmartDashboard.putData("Auto Chooser", autoChooser);
     SmartDashboard.putData("Scheduler", CommandScheduler.getInstance());
     SmartDashboard.putData("RobotContainer", this);
@@ -65,26 +69,40 @@ public class RobotContainer implements Sendable{
     //shooter.setDefaultCommand(new pidshooter(shooter, pidshooter));
     indexer.setDefaultCommand(new indexerKickerCommand(indexer, kicker));
     intake.setDefaultCommand(new intakeCommand(intake));
-    
-  
+  }
 
-    new EventTrigger("OpenIntake").whileTrue(new openIntake(intake));
-    NamedCommands.registerCommand("OpenIntake", new openIntake(intake));
+  /**
+   * Auto commands only set the same flags the driver buttons set, and finish at once, so they never
+   * fight the default commands and never block a sequential auto.
+   *  - "OpenIntake": open + spin the intake (also fired by the "OpenIntake" event marker in Tast.path)
+   *  - "CloseIntake": close + stop the intake
+   *  - "Shoot" / "StopShoot": turn shoot mode on / off. The shooter feeds by itself once speed, hood
+   *    and aim are OK. NOTE: in auto the chassis does not turn to the hub - end the path facing it.
+   */
+  private void registerAutoCommands() {
+    NamedCommands.registerCommand("OpenIntake", setFlags(true, true));
+    NamedCommands.registerCommand("CloseIntake", setFlags(false, false));
+    NamedCommands.registerCommand("Shoot", Commands.runOnce(() -> RobotDataCenter.iWantToShoot = true));
+    NamedCommands.registerCommand("StopShoot", Commands.runOnce(() -> RobotDataCenter.iWantToShoot = false));
+    new EventTrigger("OpenIntake").onTrue(setFlags(true, true));
+  }
+
+  private static Command setFlags(boolean open, boolean spin) {
+    return Commands.runOnce(() -> {
+      RobotDataCenter.openIntake = open;
+      RobotDataCenter.spinIntake = spin;
+    });
   }
 
   private void configureBindings() {
-    DriveController.rightBumper().toggleOnTrue(new InstantCommand(() -> {RobotDataCenter.iWantToShoot = !RobotDataCenter.iWantToShoot;}));
-    DriveController.leftBumper().toggleOnTrue(new InstantCommand(() -> {RobotDataCenter.openIntake = !RobotDataCenter.openIntake;}));
-    DriveController.a().toggleOnTrue(new InstantCommand(() -> {RobotDataCenter.spinIntake = !RobotDataCenter.spinIntake;}));
-    DriveController.back().toggleOnTrue(new InstantCommand(() -> chassis.setZeroHeading()));
-    
+    DriveController.rightBumper().onTrue(new InstantCommand(() -> {RobotDataCenter.iWantToShoot = !RobotDataCenter.iWantToShoot;}));
+    DriveController.leftBumper().onTrue(new InstantCommand(() -> {RobotDataCenter.openIntake = !RobotDataCenter.openIntake;}));
+    DriveController.a().onTrue(new InstantCommand(() -> {RobotDataCenter.spinIntake = !RobotDataCenter.spinIntake;}));
+    DriveController.back().onTrue(new InstantCommand(() -> chassis.setZeroHeading()));
   }
-    
 
   public Command getAutonomousCommand() {
-    //return autoChooser.getSelected();
-    //return chassis.followPath("RRR");
-    return chassis.followAuto("RRR");
+    return autoChooser.getSelected();
   }
 
   @Override

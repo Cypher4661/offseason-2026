@@ -46,7 +46,10 @@ public class Robot extends TimedRobot {
 
   /** This function is called once each time the robot enters Disabled mode. */
   @Override
-  public void disabledInit() {}
+  public void disabledInit() {
+    // never come back from disabled (or from auto -> teleop gap) still in shoot mode
+    RobotDataCenter.iWantToShoot = false;
+  }
 
   @Override
   public void disabledPeriodic() {}
