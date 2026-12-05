@@ -93,7 +93,9 @@ public class ShooterCommand extends Command {
           || RobotDataCenter.state == RobotDataCenter.State.SHOOT_TOWER;
       boolean hubOk = !hubShot || RobotDataCenter.isHubActive();
       RobotDataCenter.isReadyToShoot = shooter.isAtTargetVelocityLookUp(targetSpeed)
-          && shooter.attargetAngleLookUp(targetAngle) && RobotDataCenter.iWantToShoot && hubOk;
+          && shooter.attargetAngleLookUp(targetAngle) && RobotDataCenter.iWantToShoot && hubOk
+          // a stopped wheel is "at target 0" - never feed in emergency stop
+          && RobotDataCenter.castomState != RobotDataCenter.CastomState.EMERGENCY_STOP;
     } else {
       targetAngle = ShooterConstants.Angle.minimumDegree;
       targetSpeed = 0.0;

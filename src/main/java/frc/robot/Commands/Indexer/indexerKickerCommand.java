@@ -32,7 +32,10 @@ public class indexerKickerCommand extends Command {
   @Override
   public void execute() {
     iWantToShoot = RobotDataCenter.iWantToShoot;
-    if (iWantToShoot && RobotDataCenter.isReadyToShoot && RobotDataCenter.isShootingHeadingOK) {
+    // SHOOT_TEST = bench/practice test: the robot is aimed by hand, so no auto-aim requirement
+    boolean aimOk = RobotDataCenter.isShootingHeadingOK
+        || RobotDataCenter.castomState == RobotDataCenter.CastomState.SHOOT_TEST;
+    if (iWantToShoot && RobotDataCenter.isReadyToShoot && aimOk) {
       indexer.setLeftMotorPower(0.5);
       kicker.setKickerPower(-0.5);
     }
