@@ -78,6 +78,11 @@ public class ShooterSubsystem extends SubsystemBase {
   }
 
   public void setAngleDeg(double targetAngle) {
+    if (!isCalibrated) {
+      // zero is unknown -> don't drive the hood (it could run into a hard stop)
+      angleMotor.stop();
+      return;
+    }
     targetAngle = safeAngleRange(targetAngle, ShooterConstants.Angle.minimumDegree,
         ShooterConstants.Angle.maximumDegree);
     angleMotor.setPositionVoltage(Math.toRadians(targetAngle));
@@ -88,7 +93,7 @@ public class ShooterSubsystem extends SubsystemBase {
   }
 
   public boolean attargetAngleLookUp(double targetAngle) {
-    return Math.abs(getAngleDeg() - targetAngle) <= ShooterConstants.Angle.toleranceAngle;
+    return isCalibrated && Math.abs(getAngleDeg() - targetAngle) <= ShooterConstants.Angle.toleranceAngle;
   }
 
   public boolean attargetAngle() {
@@ -148,9 +153,11 @@ public class ShooterSubsystem extends SubsystemBase {
     shooterMotorLeft2.refresh();
     angleMotor.refresh();
     getDistanceFromHub();
-    calibrateCycles ++;
-    if(calibrateCycles == 100) {
-      isCalibrated = false;
+    // wait ~2 s after boot for the absolute encoder, then keep retrying until it succeeds
+    // (before: one try at cycle 100 only - an unplugged encoder at that moment meant a wrong zero until reboot)
+    if (calibrateCycles < 100) {
+      calibrateCycles++;
+    } else if (!isCalibrated) {
       calibrateFromEncoder();
     }
 
@@ -168,6 +175,7 @@ public class ShooterSubsystem extends SubsystemBase {
     builder.addDoubleProperty("CurrentAngle", this::getAngleDeg, null);
     builder.addDoubleProperty("AbsoluteAngle", this::getAbsoluteAngle, null);
     builder.addBooleanProperty("EncoderConnected", this::isEncoderConnected, null);
+    builder.addBooleanProperty("HoodCalibrated", () -> isCalibrated, null);
     builder.addDoubleProperty("Distance from Hub", this::getDistanceFromHub, null);
     // builder.addBooleanProperty("stopShooter", this::stopShooterNow, null);
   }
