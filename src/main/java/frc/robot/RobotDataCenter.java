@@ -115,21 +115,23 @@ public class RobotDataCenter implements Sendable {
      
 
        
-        boolean firstAllianceRed = isRed;
-        try {
-            firstAllianceRed = DriverStation.getGameSpecificMessage().charAt(0) == 'R';
-        } catch (Exception e) {
-            SmartDashboard.putString("Game Specific Message", "Error: " + e.getMessage());
+        // REBUILT game data: one letter, the alliance whose hub goes INACTIVE FIRST ('R' / 'B').
+        // That alliance's hub is active in shifts 2 and 4; the other alliance's in shifts 1 and 3.
+        // No valid data (practice, no FMS yet) -> treat the hub as active (fail open).
+        String gameData = DriverStation.getGameSpecificMessage();
+        if (gameData == null || gameData.isEmpty() || (gameData.charAt(0) != 'R' && gameData.charAt(0) != 'B')) {
+            shift = Shift.NONE;
+            return;
         }
+        boolean inactiveFirstIsRed = gameData.charAt(0) == 'R';
 
-        if (matchTime > 30 && matchTime < 130) {
-           
-            int intervalIndex = (int)((130 - matchTime) / 25); 
-            boolean isFirstAllianceTurn = (intervalIndex % 2 == 0); 
-            boolean isMyTurn = (isRed == firstAllianceRed) == isFirstAllianceTurn;
+        if (matchTime > ENDGAME_START && matchTime <= TRANSITION_END) {
+            int shiftIndex = Math.min(3, (int)((TRANSITION_END - matchTime) / SHIFT_LENGTH)); // 0..3 = shift 1..4
+            boolean weAreInactiveFirst = (isRed == inactiveFirstIsRed);
+            boolean ourHubActive = weAreInactiveFirst ? (shiftIndex % 2 == 1) : (shiftIndex % 2 == 0);
 
-            shift = isMyTurn ? Shift.ALLIANCE : Shift.OTHER_ALLIANCE;
-            singeltimer = (matchTime - 30) % 25;
+            shift = ourHubActive ? Shift.ALLIANCE : Shift.OTHER_ALLIANCE;
+            singeltimer = (matchTime - ENDGAME_START) % SHIFT_LENGTH;
         }
 
 
