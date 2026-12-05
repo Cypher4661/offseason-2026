@@ -44,6 +44,24 @@ public class ShooterSubsystem extends SubsystemBase {
     // works while disabled too: rest the hood on its 0 deg stop, then press
     SmartDashboard.putData("Shooter/Zero Hood Here",
         new InstantCommand(this::zeroHoodHere).ignoringDisable(true).withName("Zero Hood Here"));
+    // live hood kP tuning (temporary): type a value, it is sent to the SparkMax at once.
+    // Not saved in the motor: after a reboot the code value (ShooterConstants.Angle) is used again.
+    SmartDashboard.putNumber(HOOD_KP_KEY, appliedHoodKp);
+  }
+
+  private static final String HOOD_KP_KEY = "Hood Tuning/kP";
+  private double appliedHoodKp = ShooterConstants.Angle.angleMotorConfig.pid[0].kP();
+
+  private void updateHoodKp() {
+    double kp = SmartDashboard.getNumber(HOOD_KP_KEY, appliedHoodKp);
+    if (kp == appliedHoodKp || kp < 0 || kp > 50) return;
+    var pid = ShooterConstants.Angle.angleMotorConfig.pid[0];
+    com.revrobotics.spark.config.SparkMaxConfig cfg = new com.revrobotics.spark.config.SparkMaxConfig();
+    cfg.closedLoop.pid(kp, pid.kI(), pid.kD(), com.revrobotics.spark.ClosedLoopSlot.kSlot0);
+    ((com.revrobotics.spark.SparkMax) angleMotor).configure(cfg,
+        com.revrobotics.ResetMode.kNoResetSafeParameters, com.revrobotics.PersistMode.kNoPersistParameters);
+    appliedHoodKp = kp;
+    System.out.println("Hood kP set to " + kp);
   }
 
 
@@ -170,6 +188,7 @@ public class ShooterSubsystem extends SubsystemBase {
       applyFollowers();
     }
     angleMotor.refresh();
+    updateHoodKp();
     getDistanceFromHub();
     // wait ~2 s after boot for the absolute encoder, then keep retrying until it succeeds
     // (before: one try at cycle 100 only - an unplugged encoder at that moment meant a wrong zero until reboot)
