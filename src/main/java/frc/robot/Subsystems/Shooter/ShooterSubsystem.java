@@ -6,6 +6,7 @@ import edu.wpi.first.wpilibj.DutyCycleEncoder;
 import edu.wpi.first.wpilibj.Encoder;
 import edu.wpi.first.wpilibj.XboxController;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
+import edu.wpi.first.wpilibj2.command.InstantCommand;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.demacia.utils.motors.MotorInterface;
 import frc.robot.RobotContainer;
@@ -40,6 +41,9 @@ public class ShooterSubsystem extends SubsystemBase {
    
 
     SmartDashboard.putData("Shooter", this);
+    SmartDashboard.putData("Reset Hood Angle", new InstantCommand(this::resetAngleToZero)
+        .withName("Reset Hood Angle")
+        .ignoringDisable(true));
   }
 
 
@@ -97,6 +101,12 @@ public class ShooterSubsystem extends SubsystemBase {
 
   public void makeAngleToZero(double knownAngle) {
     angleMotor.setEncoderPosition(Math.toRadians(knownAngle));
+  }
+
+  /** Declares the current physical hood position as zero degrees, without moving the hood. */
+  public void resetAngleToZero() {
+    angleMotor.stop();
+    makeAngleToZero(0);
   }
 
   public double getAbsoluteAngle() {
@@ -169,6 +179,7 @@ public class ShooterSubsystem extends SubsystemBase {
     builder.addDoubleProperty("AbsoluteAngle", this::getAbsoluteAngle, null);
     builder.addBooleanProperty("EncoderConnected", this::isEncoderConnected, null);
     builder.addDoubleProperty("Distance from Hub", this::getDistanceFromHub, null);
+    
     // builder.addBooleanProperty("stopShooter", this::stopShooterNow, null);
   }
 }
