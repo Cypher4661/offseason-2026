@@ -80,6 +80,8 @@ public class IntakeSubsystem extends SubsystemBase {
     builder.setSmartDashboardType("Intake");
     builder.addDoubleProperty("Opening Motor Position", () -> Math.toDegrees(getOpeningMotorPosition()), null);
     builder.addDoubleProperty("Encoder Absolute Angle", () -> getEncoderAbsoluteAngle(), null);
+    builder.addBooleanProperty("Calibrated", () -> isOpeningMotorCalibrated, null);
+    builder.addBooleanProperty("Encoder Connected", () -> encoder.isConnected(), null);
   }
 
   @Override
@@ -87,9 +89,11 @@ public class IntakeSubsystem extends SubsystemBase {
     openingMotor.refresh();
     rightMotor.refresh();
     leftMotor.refresh();
-    calibrateCycles ++;
-    if(calibrateCycles ==100) {
-      isOpeningMotorCalibrated = false;
+    // wait ~2 s for the absolute encoder, then retry until it is connected (was: one try at cycle 100,
+    // even with the encoder unplugged -> wrong zero until reboot)
+    if (calibrateCycles < 100) {
+      calibrateCycles++;
+    } else if (!isOpeningMotorCalibrated && encoder.isConnected()) {
       calibrateOpeningMotorFromEncoder();
     }
   }
