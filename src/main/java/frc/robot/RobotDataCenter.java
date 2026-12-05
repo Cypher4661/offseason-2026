@@ -85,6 +85,9 @@ public class RobotDataCenter implements Sendable {
     }
 
     public static void setRobotPoseAndSpeeds(Pose2d pose, ChassisSpeeds speeds) {
+        // alliance comes from the Driver Station / FMS. The dashboard "Is Red" toggle still works
+        // only while the Driver Station reports no alliance.
+        DriverStation.getAlliance().ifPresent(a -> setRed(a == DriverStation.Alliance.Red));
         robotSpeeds = speeds;
         fieldSpeeds = ChassisSpeeds.fromRobotRelativeSpeeds(speeds, pose.getRotation());
         matchTime = Timer.getMatchTime();
@@ -156,8 +159,12 @@ public class RobotDataCenter implements Sendable {
     }
 
     private void setAllianceColor(boolean isRed) {
-        RobotDataCenter.isRed = isRed;
-        HUB = isRed ? RED_HUB : BLUE_HUB;
+        setRed(isRed);
+    }
+
+    private static void setRed(boolean red) {
+        isRed = red;
+        HUB = red ? RED_HUB : BLUE_HUB;
     }
 
     public static boolean getIsRed() {
