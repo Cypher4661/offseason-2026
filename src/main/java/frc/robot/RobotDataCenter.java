@@ -61,6 +61,9 @@ public class RobotDataCenter implements Sendable {
     public static ChassisSpeeds fieldSpeeds = null;
     public static Translation2d HUB = BLUE_HUB;
     public static boolean isRed = false;
+    /** Manual alliance choice from the dashboard ("Alliance"). Ignored while the FMS is attached. */
+    public enum AllianceChoice { AUTO, RED, BLUE }
+    private static AllianceChoice allianceChoice = AllianceChoice.AUTO;
     public static boolean isAuto = false;
     public static double matchTime = 0;
     public static double singeltimer = 0;
@@ -85,9 +88,13 @@ public class RobotDataCenter implements Sendable {
     }
 
     public static void setRobotPoseAndSpeeds(Pose2d pose, ChassisSpeeds speeds) {
-        // alliance comes from the Driver Station / FMS. The dashboard "Is Red" toggle still works
-        // only while the Driver Station reports no alliance.
-        DriverStation.getAlliance().ifPresent(a -> setRed(a == DriverStation.Alliance.Red));
+        // alliance: AUTO = from the Driver Station; RED/BLUE = forced from the dashboard "Alliance" chooser.
+        // In a real match (FMS attached) the FMS always wins. Auto path flipping still uses the Driver Station.
+        if (allianceChoice == AllianceChoice.AUTO || DriverStation.isFMSAttached()) {
+            DriverStation.getAlliance().ifPresent(a -> setRed(a == DriverStation.Alliance.Red));
+        } else {
+            setRed(allianceChoice == AllianceChoice.RED);
+        }
         robotSpeeds = speeds;
         fieldSpeeds = ChassisSpeeds.fromRobotRelativeSpeeds(speeds, pose.getRotation());
         matchTime = Timer.getMatchTime();
@@ -160,10 +167,6 @@ public class RobotDataCenter implements Sendable {
         hubHeading = hubRotation.getDegrees();
     }
 
-    private void setAllianceColor(boolean isRed) {
-        setRed(isRed);
-    }
-
     private static void setRed(boolean red) {
         isRed = red;
         HUB = red ? RED_HUB : BLUE_HUB;
@@ -181,7 +184,14 @@ public class RobotDataCenter implements Sendable {
         builder.addStringProperty("Area", () -> area.toString(), null);
         builder.addDoubleProperty("Hub Distance", () -> hubDistance, null);
         builder.addDoubleProperty("Hub Heading", () -> hubHeading, null);
-        builder.addBooleanProperty("Is Red", () -> isRed, this::setAllianceColor);
+        builder.addBooleanProperty("Is Red", () -> isRed, null); // read-only: the alliance actually in use
+
+        SendableChooser<AllianceChoice> allianceChooser = new SendableChooser<>();
+        allianceChooser.setDefaultOption("AUTO", AllianceChoice.AUTO);
+        allianceChooser.addOption("RED", AllianceChoice.RED);
+        allianceChooser.addOption("BLUE", AllianceChoice.BLUE);
+        allianceChooser.onChange(c -> allianceChoice = c);
+        SmartDashboard.putData("Alliance", allianceChooser);
         builder.addStringProperty("State", () -> state.toString(), null);
         
 
