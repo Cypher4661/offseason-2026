@@ -47,20 +47,37 @@ public class ShooterSubsystem extends SubsystemBase {
     // live hood kP tuning (temporary): type a value, it is sent to the SparkMax at once.
     // Not saved in the motor: after a reboot the code value (ShooterConstants.Angle) is used again.
     SmartDashboard.putNumber(HOOD_KP_KEY, appliedHoodKp);
+    SmartDashboard.putString(HOOD_KP_STATUS_KEY, "kP = " + appliedHoodKp + " (code value)");
   }
 
   private static final String HOOD_KP_KEY = "Hood Tuning/kP";
+  private static final String HOOD_KP_STATUS_KEY = "Hood Tuning/Status";
   private double appliedHoodKp = ShooterConstants.Angle.angleMotorConfig.pid[0].kP();
 
   private void updateHoodKp() {
     double kp = SmartDashboard.getNumber(HOOD_KP_KEY, appliedHoodKp);
-    if (kp == appliedHoodKp || kp < 0 || kp > 50) return;
+    if (kp == appliedHoodKp) return;
+    if (!(kp > 0 && kp <= 50)) {
+      // 0 / blank / negative would switch the hood loop off: refuse and show the value still in use
+      SmartDashboard.putNumber(HOOD_KP_KEY, appliedHoodKp);
+      SmartDashboard.putString(HOOD_KP_STATUS_KEY, "rejected " + kp + " (must be > 0 and <= 50), kP = " + appliedHoodKp);
+      DriverStation.reportWarning("Hood kP " + kp + " rejected: must be > 0 and <= 50", false);
+      return;
+    }
     var pid = ShooterConstants.Angle.angleMotorConfig.pid[0];
     com.revrobotics.spark.config.SparkMaxConfig cfg = new com.revrobotics.spark.config.SparkMaxConfig();
     cfg.closedLoop.pid(kp, pid.kI(), pid.kD(), com.revrobotics.spark.ClosedLoopSlot.kSlot0);
-    ((com.revrobotics.spark.SparkMax) angleMotor).configure(cfg,
+    com.revrobotics.REVLibError err = ((com.revrobotics.spark.SparkMax) angleMotor).configure(cfg,
         com.revrobotics.ResetMode.kNoResetSafeParameters, com.revrobotics.PersistMode.kNoPersistParameters);
+    if (err != com.revrobotics.REVLibError.kOk) {
+      // not applied: show the old value again (no retry every loop)
+      SmartDashboard.putNumber(HOOD_KP_KEY, appliedHoodKp);
+      SmartDashboard.putString(HOOD_KP_STATUS_KEY, "FAILED to send " + kp + " (" + err + "), kP = " + appliedHoodKp);
+      DriverStation.reportWarning("Hood kP " + kp + " not applied: " + err, false);
+      return;
+    }
     appliedHoodKp = kp;
+    SmartDashboard.putString(HOOD_KP_STATUS_KEY, "kP = " + kp + " applied");
     System.out.println("Hood kP set to " + kp);
   }
 
