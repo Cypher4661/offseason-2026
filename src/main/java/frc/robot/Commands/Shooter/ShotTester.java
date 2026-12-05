@@ -21,6 +21,7 @@ import frc.robot.Subsystems.Shooter.ShooterConstants;
  * and one CSV row is written to the roboRIO: /home/lvuser/shot_log.csv
  *
  * Distance 0 = flywheel off and hood = the hood trim only (used to check the hood angle).
+ * "Shot Test/Hood Override (deg)" >= 0 sets the hood angle directly (table and hood trim ignored); -1 = off.
  */
 public final class ShotTester {
   public static final double RPS_STEP = 1.0;
@@ -35,6 +36,7 @@ public final class ShotTester {
   private static double distance = 0;
   private static double targetRps = 0;
   private static double targetHood = 0;
+  private static boolean hoodOverrideOn = false;
   private static boolean fired = false;
   private static double minRps = Double.NaN;
   private static int logged = 0;
@@ -47,6 +49,7 @@ public final class ShotTester {
   static {
     SmartDashboard.putNumber("Shot Test/Distance (m)", 0.0);
     SmartDashboard.putBoolean("Shot Test/Use Robot Distance", false);
+    SmartDashboard.putNumber("Shot Test/Hood Override (deg)", -1.0);
     publish("");
   }
 
@@ -68,8 +71,11 @@ public final class ShotTester {
       baseHood = ShooterConstants.ShooterLookup.distanceToAngleDeg.get(distance);
     }
     targetRps = distance > 0 ? MathUtil.clamp(baseRps + rpsTrim, 0, 90) : 0;
-    targetHood = MathUtil.clamp(baseHood + hoodTrim, ShooterConstants.Angle.minimumDegree,
-        ShooterConstants.Angle.maximumDegree);
+    // Hood Override >= 0 sets the hood angle directly (table and D-pad hood trim ignored); -1 = off
+    double hoodOverride = SmartDashboard.getNumber("Shot Test/Hood Override (deg)", -1.0);
+    hoodOverrideOn = hoodOverride >= 0;
+    targetHood = MathUtil.clamp(hoodOverrideOn ? hoodOverride : baseHood + hoodTrim,
+        ShooterConstants.Angle.minimumDegree, ShooterConstants.Angle.maximumDegree);
     publish(null);
   }
 
@@ -89,7 +95,7 @@ public final class ShotTester {
     if (feeding) {
       if (feedLoops == 0) {
         shotDistance = distance; shotRps = targetRps; shotHood = targetHood;
-        shotRpsTrim = rpsTrim; shotHoodTrim = hoodTrim;
+        shotRpsTrim = rpsTrim; shotHoodTrim = hoodOverrideOn ? 0 : hoodTrim;
       }
       feedLoops++;
       if (feedLoops >= MIN_FEED_LOOPS) fired = true;
@@ -159,8 +165,11 @@ public final class ShotTester {
 
   private static void publish(String last) {
     SmartDashboard.putString("Shot Test/Now",
-        String.format(Locale.ROOT, "%.2f m | %.1f rps | hood %.1f  (trim %+.0f rps, %+.0f deg)",
-            distance, targetRps, targetHood, rpsTrim, hoodTrim));
+        hoodOverrideOn
+            ? String.format(Locale.ROOT, "%.2f m | %.1f rps | hood %.1f OVERRIDE  (trim %+.0f rps)",
+                distance, targetRps, targetHood, rpsTrim)
+            : String.format(Locale.ROOT, "%.2f m | %.1f rps | hood %.1f  (trim %+.0f rps, %+.0f deg)",
+                distance, targetRps, targetHood, rpsTrim, hoodTrim));
     if (last != null) SmartDashboard.putString("Shot Test/Last", last);
     SmartDashboard.putNumber("Shot Test/Shots logged", logged);
   }

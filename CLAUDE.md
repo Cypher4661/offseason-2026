@@ -18,7 +18,7 @@ Team code is in `src/main/java/frc/robot`; the team library is `src/main/java/fr
   - `indexerKickerCommand` (feeds only when `iWantToShoot && isReadyToShoot && isShootingHeadingOK`)
   - `intakeCommand`
 - Buttons: RB = shoot mode toggle, LB = intake open toggle, A = intake spin toggle, Back = zero heading.
-- Dashboard `CustomState`: `SHOOT_TEST` (manual velocity/angle from "Shooter Command"), `SHOOT_TOWER`, `EMERGENCY_STOP`.
+- Dashboard `CustomState`: `SHOOT_TEST` (minimal shot test, see `ShotTester`), `SHOOT_TOWER`, `EMERGENCY_STOP`.
 
 ## Hardware map (CAN, CANivore unless noted)
 | Mechanism | IDs | Notes |
@@ -46,4 +46,5 @@ Team code is in `src/main/java/frc/robot`; the team library is `src/main/java/fr
 The review issues are fixed in code (pose → hubDistance, alliance from DS, hub shifts per 2026 game data, hood table/clamp, calibration retry + manual zero, chassis speeds, auto named commands, debounce, followers). Nothing has been verified on the robot yet.
 Still to measure on the robot: `EXIT_BEHIND_CENTER_M`, hood gear ratio, hood kP, the website model (log test shots on the website, re-export the tables).
 Auto: `Shoot` / `StopShoot` / `OpenIntake` / `CloseIntake` named commands exist; the chassis does not turn to the hub in auto, so a path must end facing it.
-Dashboard: `CustomState = SHOOT_TEST` uses `Shooter Command/Test Motor RPS` and `Test Hood Deg`, aimed by hand.
+Dashboard: `CustomState = SHOOT_TEST` uses `Shot Test/Distance (m)` (website tables) + D-pad trim (up/down rps, right/left hood), optional `Shot Test/Hood Override (deg)` (-1 = off); X/B/Y/Start log rows to /home/lvuser/shot_log.csv. `Shooter Command/Target *` values are read-only. Alliance: `Alliance` chooser AUTO/RED/BLUE (FMS always wins; auto paths still flip by the Driver Station).
+Elastic layout file: C:\Users\trp46\Documents\elastic_layout_shot_test.json (widget x/y/width/height must be decimals like 384.0).
