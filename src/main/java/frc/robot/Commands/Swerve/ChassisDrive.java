@@ -35,7 +35,7 @@ public class ChassisDrive extends Command {
         UseStick = SmartDashboard.getBoolean("Use Stick", false);
         isInverse = SmartDashboard.getBoolean("is Inverse", false); // was published but never read
  
-        direction = RobotDataCenter.getIsRed() ? -1 : 1;
+        direction = RobotDataCenter.getIsRed() ? 1 : -1;
         // deadband: a resting stick is never exactly 0, and that noise makes the wheels flick around
         double deadband = SwerveConstants.ChassisConstants.Deadband;
         double joyX = MathUtil.applyDeadband(controller.getLeftY(), deadband) * direction;
