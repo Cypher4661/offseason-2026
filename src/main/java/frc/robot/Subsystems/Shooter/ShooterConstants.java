@@ -67,16 +67,20 @@ public class ShooterConstants {
     public static final double minDistance = 0.5;
     public static final double maxDistance = 4.0;
 
+    // HOOD degrees (0 = straight up, 29 = flattest), same convention as the shot-lookup website.
+    // Converted from the old launch-angle table (58-73 deg from horizontal) with hood = 90 - launch
+    // (website hood offset = 0), clamped to 0-29. The old values were never reached on the robot
+    // (the hood was always clamped to 29), so these are untested starting points: tune them.
     static {
 
-      distanceToAngleDeg.put(1.45, 73.0);
-      distanceToAngleDeg.put(2.0, 68.0);
-      distanceToAngleDeg.put(2.5, 65.0);
-      distanceToAngleDeg.put(3.0, 66.0);
-      distanceToAngleDeg.put(3.5, 63.0);
-      distanceToAngleDeg.put(4.0, 62.0);
-      distanceToAngleDeg.put(4.5, 59.0);
-      distanceToAngleDeg.put(5.0, 58.0);
+      distanceToAngleDeg.put(1.45, 17.0); // was 73
+      distanceToAngleDeg.put(2.0, 22.0);  // was 68
+      distanceToAngleDeg.put(2.5, 25.0);  // was 65
+      distanceToAngleDeg.put(3.0, 24.0);  // was 66
+      distanceToAngleDeg.put(3.5, 27.0);  // was 63
+      distanceToAngleDeg.put(4.0, 28.0);  // was 62
+      distanceToAngleDeg.put(4.5, 29.0);  // was 59 (31, clamped)
+      distanceToAngleDeg.put(5.0, 29.0);  // was 58 (32, clamped)
 
     }
   }

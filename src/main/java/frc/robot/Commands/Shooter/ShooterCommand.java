@@ -1,5 +1,6 @@
 package frc.robot.Commands.Shooter;
 
+import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.util.sendable.SendableBuilder;
@@ -80,6 +81,10 @@ public class ShooterCommand extends Command {
           break;
 
       }
+      // clamp to the hood's real range BEFORE commanding and checking, otherwise a target outside
+      // 0-29 is cut by setAngleDeg but the "at angle" check compares to the unclamped value -> never ready
+      targetAngle = MathUtil.clamp(targetAngle, ShooterConstants.Angle.minimumDegree,
+          ShooterConstants.Angle.maximumDegree);
       shooter.setShooterVelocity(targetSpeed);
       shooter.setAngleDeg(targetAngle);
       RobotDataCenter.isReadyToShoot = shooter.isAtTargetVelocityLookUp(targetSpeed)
