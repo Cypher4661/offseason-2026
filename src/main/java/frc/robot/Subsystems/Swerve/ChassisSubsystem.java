@@ -284,12 +284,13 @@ public class ChassisSubsystem extends SubsystemBase {
         return new SwerveModulePosition[] {FR.getModulePosition(), FL.getModulePosition(), BL.getModulePosition(), 
             BR.getModulePosition()};
     }
-    public ChassisSpeeds getChassisSpeedsFieldRel() {
+    // Kinematics.toChassisSpeeds(module states) is ROBOT-relative. The old code returned it as
+    // field-relative and then rotated it again for "robot-relative" (wrong feedback to PathPlanner).
+    public ChassisSpeeds getChassisSpeedsRobotRel() {
         return Kinematics.toChassisSpeeds(getModuleStates());
     }
-    public ChassisSpeeds getChassisSpeedsRobotRel() {
-        ChassisSpeeds fieldRelSpeeds = getChassisSpeedsFieldRel();
-        return ChassisSpeeds.fromFieldRelativeSpeeds(fieldRelSpeeds, getHeading());
+    public ChassisSpeeds getChassisSpeedsFieldRel() {
+        return ChassisSpeeds.fromRobotRelativeSpeeds(getChassisSpeedsRobotRel(), getHeading());
     }
     public Rotation2d getGyroAngle() {
         return Rotation2d.fromRadians(Gyro.getCurrentYaw());
@@ -358,8 +359,7 @@ public class ChassisSubsystem extends SubsystemBase {
         pose = PoseEstimator.getEstimatedPosition();
         Field.setRobotPose(pose);
         // publish pose to RobotDataCenter -> updates hubDistance, hubHeading, area and shift every loop.
-        // Kinematics.toChassisSpeeds(module states) is robot-relative.
-        RobotDataCenter.setRobotPoseAndSpeeds(pose, Kinematics.toChassisSpeeds(getModuleStates()));
+        RobotDataCenter.setRobotPoseAndSpeeds(pose, getChassisSpeedsRobotRel());
         PreparingToShoot = RobotDataCenter.iWantToShoot;
     }
 
