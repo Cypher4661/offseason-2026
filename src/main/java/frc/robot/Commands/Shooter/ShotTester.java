@@ -5,6 +5,7 @@ import java.io.FileWriter;
 import java.io.IOException;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.Locale;
 
 import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.wpilibj.RobotBase;
@@ -72,20 +73,46 @@ public final class ShotTester {
     publish(null);
   }
 
-  /** Called every loop by ShooterCommand: track the lowest flywheel speed while feeding. */
+  /** Loops of feeding (20 ms each) before a burst counts as fired: 0.2 s. */
+  private static final int MIN_FEED_LOOPS = 10;
+  private static int feedLoops = 0;
+  // values snapshotted when the burst started, so a D-pad change before the X/B/Y mark doesn't change the row
+  private static double shotDistance = 0, shotRps = 0, shotHood = 0, shotRpsTrim = 0, shotHoodTrim = 0;
+
+  /**
+   * Called every loop by ShooterCommand while shoot mode (RB) is on.
+   * feeding = the feeder runs this loop. Once a burst started, the lowest flywheel speed is tracked for as
+   * long as shoot mode stays on (also while the feeder pauses because the speed sagged out of tolerance),
+   * so the real drop is measured.
+   */
   static void track(boolean feeding, double currentRps) {
     if (feeding) {
-      fired = true;
+      if (feedLoops == 0) {
+        shotDistance = distance; shotRps = targetRps; shotHood = targetHood;
+        shotRpsTrim = rpsTrim; shotHoodTrim = hoodTrim;
+      }
+      feedLoops++;
+      if (feedLoops >= MIN_FEED_LOOPS) fired = true;
+      tracking = true;
+    }
+    if (tracking) {
       minRps = Double.isNaN(minRps) ? currentRps : Math.min(minRps, currentRps);
     }
+  }
+
+  private static boolean tracking = false;
+
+  /** Shoot mode turned off: stop tracking so the next spin-up isn't counted as a speed drop. */
+  static void idle() {
+    tracking = false;
   }
 
   static double targetRps() { return targetRps; }
   static double targetHood() { return targetHood; }
 
   // ---- driver buttons (bound in RobotContainer, active only in SHOOT_TEST) ----
-  public static void rpsUp()    { rpsTrim += RPS_STEP; }
-  public static void rpsDown()  { rpsTrim -= RPS_STEP; }
+  public static void rpsUp()    { rpsTrim = MathUtil.clamp(rpsTrim + RPS_STEP, -30, 30); }
+  public static void rpsDown()  { rpsTrim = MathUtil.clamp(rpsTrim - RPS_STEP, -30, 30); }
   public static void hoodUp()   { hoodTrim = MathUtil.clamp(hoodTrim + HOOD_STEP, -29, 29); }
   public static void hoodDown() { hoodTrim = MathUtil.clamp(hoodTrim - HOOD_STEP, -29, 29); }
 
@@ -93,7 +120,15 @@ public final class ShotTester {
   public static void markShort() { log("short"); }
   public static void markLong()  { log("long"); }
   /** Marks the previous row as a mistake (the row stays; the import skips it). */
-  public static void undo()      { write("undo"); logged = Math.max(0, logged - 1); publish("last row cancelled"); }
+  public static void undo() {
+    if (logged == 0) {
+      publish("nothing to cancel");
+      return;
+    }
+    write("undo");
+    logged--;
+    publish("last row cancelled");
+  }
 
   private static void log(String result) {
     if (!fired) {
@@ -102,8 +137,9 @@ public final class ShotTester {
     }
     write(result);
     logged++;
-    publish(String.format("%.2f m | %.1f rps | hood %.1f | %s", distance, targetRps, targetHood, result));
+    publish(String.format(Locale.ROOT, "%.2f m | %.1f rps | hood %.1f | %s", shotDistance, shotRps, shotHood, result));
     fired = false;
+    feedLoops = 0;
     minRps = Double.NaN;
   }
 
@@ -112,18 +148,18 @@ public final class ShotTester {
     boolean newFile = !f.exists();
     try (FileWriter w = new FileWriter(f, true)) {
       if (newFile) w.write(HEADER + "\n");
-      w.write(String.format("%s,%.2f,%.1f,%.2f,%s,%.1f,%.1f,%s%n",
-          LocalDateTime.now().format(DateTimeFormatter.ISO_LOCAL_DATE_TIME), distance, targetHood, targetRps,
-          Double.isNaN(minRps) ? "" : String.format("%.2f", minRps), rpsTrim, hoodTrim, result));
+      w.write(String.format(Locale.ROOT, "%s,%.2f,%.1f,%.2f,%s,%.1f,%.1f,%s%n",
+          LocalDateTime.now().format(DateTimeFormatter.ISO_LOCAL_DATE_TIME), shotDistance, shotHood, shotRps,
+          Double.isNaN(minRps) ? "" : String.format(Locale.ROOT, "%.2f", minRps), shotRpsTrim, shotHoodTrim, result));
     } catch (IOException e) {
       publish("could not write " + CSV + ": " + e.getMessage());
     }
-    System.out.println("SHOT," + result + "," + distance + "," + targetHood + "," + targetRps + "," + minRps);
+    System.out.println("SHOT," + result + "," + shotDistance + "," + shotHood + "," + shotRps + "," + minRps);
   }
 
   private static void publish(String last) {
     SmartDashboard.putString("Shot Test/Now",
-        String.format("%.2f m | %.1f rps | hood %.1f  (trim %+.0f rps, %+.0f deg)",
+        String.format(Locale.ROOT, "%.2f m | %.1f rps | hood %.1f  (trim %+.0f rps, %+.0f deg)",
             distance, targetRps, targetHood, rpsTrim, hoodTrim));
     if (last != null) SmartDashboard.putString("Shot Test/Last", last);
     SmartDashboard.putNumber("Shot Test/Shots logged", logged);

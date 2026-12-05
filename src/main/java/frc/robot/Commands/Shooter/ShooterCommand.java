@@ -58,6 +58,7 @@ public class ShooterCommand extends Command {
     }
 
     if (!iWantToShoot) {
+      if (testMode) ShotTester.idle();
       targetAngle = ShooterConstants.Angle.minimumDegree;
       targetSpeed = 0.0;
       shooter.setShooterVelocity(targetSpeed);
