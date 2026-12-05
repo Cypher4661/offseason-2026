@@ -35,7 +35,11 @@ public class ShooterConstants {
     public static final double maximumDegree = 29.0;
     public static final double toleranceAngle = 2.0;
     public static final double offsetAngle = 8;
-    public static final double gearRatio = (130.0/16.0) *5.0 *(32/18)*1.45;
+    // Same value as before (58.91). The old code had (32/18), which is integer division = 1, and the
+    // 1.45 factor was tuned on the robot with that. So 32/18 is NOT applied here on purpose.
+    // TODO measure: move the hood to 0 and 29 deg with a protractor and compare to "CurrentAngle".
+    // If the real stage is 32:18 the nominal ratio would be 72.2 (8.125 * 5 * 1.778).
+    public static final double gearRatio = (130.0/16.0) * 5.0 * 1.45;
     public static final SparkMaxConfig angleMotorConfig = new SparkMaxConfig(26, "Angle")
         
         .withRadiansMotor(gearRatio)
