@@ -207,16 +207,7 @@ public class ChassisSubsystem extends SubsystemBase {
     }
     public void setvelocities(ChassisSpeeds speeds) {
         if (PreparingToShoot) {
-            Translation2d pos = new Translation2d(pose.getX(), pose.getY());
-            if(isRed()){
-                HUB = RobotDataCenter.RED_HUB;
-            } else {
-                HUB = RobotDataCenter.BLUE_HUB;
-            }
-            Translation2d toHub = HUB.minus(pos);
-
-            // the shooter is on the BACK of the robot, so the back (heading + 180) must face the hub
-            double wanted_angle = toHub.getAngle().plus(SHOOTER_DIRECTION).minus(getHeading()).getRadians();
+            double wanted_angle = getAimErrorRad();
             if (Math.abs(wanted_angle) < HEADING_TOLERANCE) {
                 speeds.omegaRadiansPerSecond = 0;
             }
@@ -229,12 +220,6 @@ public class ChassisSubsystem extends SubsystemBase {
 
             SmartDashboard.putNumber("Aim/ErrorDeg", Math.toDegrees(wanted_angle));
             SmartDashboard.putNumber("Aim/Omega", speeds.omegaRadiansPerSecond);
-
-            RobotDataCenter.isShootingHeadingOK = Math.abs(wanted_angle) < HEADING_TOLERANCE;
-
-        }
-        else{
-            RobotDataCenter.isShootingHeadingOK = false;
         }
 
         if (Math.abs(speeds.vxMetersPerSecond) < 0.01 && Math.abs(speeds.vyMetersPerSecond) < 0.01
@@ -361,6 +346,17 @@ public class ChassisSubsystem extends SubsystemBase {
         // publish pose to RobotDataCenter -> updates hubDistance, hubHeading, area and shift every loop.
         RobotDataCenter.setRobotPoseAndSpeeds(pose, getChassisSpeedsRobotRel());
         PreparingToShoot = RobotDataCenter.iWantToShoot;
+        // computed every loop (teleop AND auto), not only inside the teleop drive path,
+        // so it is never left stale from an earlier mode
+        RobotDataCenter.isShootingHeadingOK = PreparingToShoot
+                && Math.abs(getAimErrorRad()) < HEADING_TOLERANCE;
+    }
+
+    /** Angle (rad) the robot must still turn so the shooter (back of the robot) faces our hub. */
+    public double getAimErrorRad() {
+        HUB = isRed() ? RobotDataCenter.RED_HUB : RobotDataCenter.BLUE_HUB;
+        Translation2d toHub = HUB.minus(pose.getTranslation());
+        return toHub.getAngle().plus(SHOOTER_DIRECTION).minus(getHeading()).getRadians();
     }
 
     @Override
