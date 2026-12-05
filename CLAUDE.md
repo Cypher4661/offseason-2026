@@ -32,7 +32,9 @@ Team code is in `src/main/java/frc/robot`; the team library is `src/main/java/fr
 
 ## Units – read before touching the shooter
 - `TalonFXConfig.withMeterMotor(gearRatio, diameter)` sets `SensorToMechanismRatio = gearRatio / (π·diameter)`, where `gearRatio` = **input/output** (motor turns per mechanism turn). Velocity is then in m/s of that surface.
-- Currently the shooter uses `withMeterMotor(35.0/24.0, 0.104)`: this is suspected wrong (real ratio 25/35 speed-up). The "m/s" in the tables is therefore NOT real surface speed.
+- **Shooter flywheel is in MOTOR rot/s** (no `withMeterMotor`), the unit the website exports. Gains were converted from the old `withMeterMotor(35/24, 0.104)` tuning with factor 4.4635. Lookup tables in `ShooterConstants` come from the website; paste new website exports there.
+- Lookup distance = shooter exit → hub centre = `hubDistance − EXIT_BEHIND_CENTER_M` (measure that constant).
+- Hood tables are in hood degrees (0–29). Hood `gearRatio` = 58.91 (tuned; `32/18` was integer division) – verify with a protractor.
 - `withRadiansMotor(gearRatio)` → radians of the mechanism.
 - Watch for Java integer division in ratios (`32/18 == 1`).
 
@@ -40,9 +42,8 @@ Team code is in `src/main/java/frc/robot`; the team library is `src/main/java/fr
 - Team web tool (Claude artifact "Cypher 4661 Shot Lookup") computes motor RPM/RPS and hood angle per distance, learns grip/drag/hood-offset from logged test shots, and exports `InterpolatingDoubleTreeMap` Java (`MOTOR_RPS`, `HOOD_DEG`).
 - Distance on the website = from the shooter exit to the hub centre.
 
-## Known open issues (from the 2026-12-05 review)
-1. `RobotDataCenter.setRobotPoseAndSpeeds` is never called → `hubDistance` is always 0.
-2. Angle table holds 58–73° (launch angle) but the hood is clamped to 0–29° → never "ready" in `NONE` state.
-3. Hood `gearRatio` uses `(32/18)` integer division.
-4. `isRed` is set only from the dashboard, not from `DriverStation.getAlliance()`.
-5. Shooter gear ratio direction (35/24) suspected wrong; `openIntake` auto command lacks `addRequirements` and never ends; no debounce on ready check; calibration runs once at cycle 100.
+## Status (branch fix/shooter-critical, 2026-12-05)
+The review issues are fixed in code (pose → hubDistance, alliance from DS, hub shifts per 2026 game data, hood table/clamp, calibration retry + manual zero, chassis speeds, auto named commands, debounce, followers). Nothing has been verified on the robot yet.
+Still to measure on the robot: `EXIT_BEHIND_CENTER_M`, hood gear ratio, hood kP, the website model (log test shots on the website, re-export the tables).
+Auto: `Shoot` / `StopShoot` / `OpenIntake` / `CloseIntake` named commands exist; the chassis does not turn to the hub in auto, so a path must end facing it.
+Dashboard: `CustomState = SHOOT_TEST` uses `Shooter Command/Test Motor RPS` and `Test Hood Deg`, aimed by hand.
