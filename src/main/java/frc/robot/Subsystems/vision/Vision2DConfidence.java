@@ -41,7 +41,9 @@ public class Vision2DConfidence extends SubsystemBase {
   @Override
   public void periodic() {
     camera1.cameraUpdate();
-    camera2.cameraUpdate();
+    if (camera2 != camera1) {
+      camera2.cameraUpdate(); // RobotContainer passes the same camera twice - update it once per loop
+    }
     latency = (camera1.getLatency() + camera2.getLatency()) / 2.0;
     confidence1 = getConfidence(camera1);
     confidence2 = getConfidence(camera2);

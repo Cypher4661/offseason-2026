@@ -71,7 +71,7 @@ public final class Constants {
          * Each Rotation2d represents the angle the tag faces.
          * Index corresponds to AprilTag ID (0 is unused).
          * 
-         * Updated for 2026 REEFSCAPE season.
+         * 2026 REBUILT. Checked 2026-12-05: all 32 positions match AprilTagFields.k2026RebuiltWelded within 2 cm.
          */
         public static final Rotation2d[] TAG_ANGLE = {
                         null, // 0 - unused
@@ -114,7 +114,7 @@ public final class Constants {
          * Each value corresponds to the Z-coordinate from the CSV.
          * Index corresponds to AprilTag ID (0 is unused).
          * 
-         * Updated for 2026 REEFSCAPE season.
+         * 2026 REBUILT. Checked 2026-12-05: all 32 positions match AprilTagFields.k2026RebuiltWelded within 2 cm.
          */
         public static final double[] TAG_HEIGHT = {
                         0, // 0 - unused
