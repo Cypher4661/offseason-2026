@@ -357,6 +357,9 @@ public class ChassisSubsystem extends SubsystemBase {
         PoseEstimator.update(gyro, getModulePositions());
         pose = PoseEstimator.getEstimatedPosition();
         Field.setRobotPose(pose);
+        // publish pose to RobotDataCenter -> updates hubDistance, hubHeading, area and shift every loop.
+        // Kinematics.toChassisSpeeds(module states) is robot-relative.
+        RobotDataCenter.setRobotPoseAndSpeeds(pose, Kinematics.toChassisSpeeds(getModuleStates()));
         PreparingToShoot = RobotDataCenter.iWantToShoot;
     }
 
