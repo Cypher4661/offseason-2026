@@ -59,7 +59,15 @@ public class ShooterConstants {
         .withBrake(true)
         .withInvert(false)
         .withCurrent(40)
-        .withPID( 0, 1.2, 0.00, 0.05, 0, 0, 0, 0);
+        // kP was 1.2: a 2 deg error gave only ~0.5 V, so the hood stopped short and was pushed off its
+        // angle by the balls. 5.0 = ~2 V at 2 deg. Starting value, tune live with "Hood Tuning/kP".
+        .withPID( 0, 5.0, 0.00, 0.05, 0, 0, 0, 0);
+    /**
+     * Static-friction push (volts) added in the direction of the error while the hood is more than
+     * HOOD_KS_DEADBAND_DEG away, so small corrections don't stall. Tune live with "Hood Tuning/kS".
+     */
+    public static final double HOOD_KS_VOLTS = 0.3;
+    public static final double HOOD_KS_DEADBAND_DEG = 0.5;
     public static final MotorInterface angleMotor = new SparkMaxMotor(angleMotorConfig);
 
   }

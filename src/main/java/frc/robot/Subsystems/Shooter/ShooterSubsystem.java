@@ -48,13 +48,27 @@ public class ShooterSubsystem extends SubsystemBase {
     // Not saved in the motor: after a reboot the code value (ShooterConstants.Angle) is used again.
     SmartDashboard.putNumber(HOOD_KP_KEY, appliedHoodKp);
     SmartDashboard.putString(HOOD_KP_STATUS_KEY, "kP = " + appliedHoodKp + " (code value)");
+    SmartDashboard.putNumber(HOOD_KS_KEY, hoodKs);
   }
 
   private static final String HOOD_KP_KEY = "Hood Tuning/kP";
   private static final String HOOD_KP_STATUS_KEY = "Hood Tuning/Status";
   private double appliedHoodKp = ShooterConstants.Angle.angleMotorConfig.pid[0].kP();
 
+  private static final String HOOD_KS_KEY = "Hood Tuning/kS (V)";
+  private double hoodKs = ShooterConstants.Angle.HOOD_KS_VOLTS;
+
   private void updateHoodKp() {
+    // kS is used in code each loop (no motor config): accept 0..3 V, otherwise show the value in use
+    double ks = SmartDashboard.getNumber(HOOD_KS_KEY, hoodKs);
+    if (ks != hoodKs) {
+      if (ks >= 0 && ks <= 3) {
+        hoodKs = ks;
+      } else {
+        SmartDashboard.putNumber(HOOD_KS_KEY, hoodKs);
+        DriverStation.reportWarning("Hood kS " + ks + " rejected: must be 0..3 V", false);
+      }
+    }
     double kp = SmartDashboard.getNumber(HOOD_KP_KEY, appliedHoodKp);
     if (kp == appliedHoodKp) return;
     if (!(kp > 0 && kp <= 50)) {
@@ -125,7 +139,18 @@ public class ShooterSubsystem extends SubsystemBase {
     targetAngle = safeAngleRange(targetAngle, ShooterConstants.Angle.minimumDegree,
         ShooterConstants.Angle.maximumDegree);
     this.targetAngle = targetAngle;
-    angleMotor.setPositionVoltage(Math.toRadians(targetAngle));
+    double current = getAngleDeg();
+    if (targetAngle <= ShooterConstants.Angle.minimumDegree + 0.5 && current < 2.0) {
+      // resting at the 0 deg stop: don't keep pushing into it (with the stronger kP that would heat
+      // the motor). Brake mode holds it.
+      angleMotor.stop();
+      return;
+    }
+    // static-friction push toward the target, so small corrections don't stall short of it
+    double error = targetAngle - current;
+    double ff = Math.abs(error) > ShooterConstants.Angle.HOOD_KS_DEADBAND_DEG
+        ? Math.copySign(hoodKs, error) : 0.0;
+    angleMotor.setPositionVoltage(Math.toRadians(targetAngle), ff);
   }
 
   private static double safeAngleRange(double targetAngle, double min, double max) {
