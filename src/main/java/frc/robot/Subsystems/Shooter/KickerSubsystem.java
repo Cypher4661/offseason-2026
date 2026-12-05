@@ -40,7 +40,8 @@ public class KickerSubsystem extends SubsystemBase {
   }
   @Override
   public void initSendable(SendableBuilder builder) {
-    builder.addDoubleProperty("kicker-Power", () -> SmartDashboard.getNumber("kicker-Power", 0.0), this::setKickerPower);
+    // read-only: shows the motor's measured velocity (the dashboard no longer drives the kicker)
+    builder.addDoubleProperty("kicker-Velocity", () -> kickerMotorleft.getCurrentVelocity(), null);
   }
 
 

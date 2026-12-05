@@ -123,8 +123,10 @@ public class ShooterCommand extends Command {
   public void initSendable(SendableBuilder builder) {
     super.initSendable(builder);
     // used only in CustomState = SHOOT_TEST
-    builder.addDoubleProperty("Test Motor RPS", () -> speed, (value) -> speed = value);
-    builder.addDoubleProperty("Test Hood Deg", () -> angle, (value) -> angle = value);
+    // clamped: no reverse spin, and typing RPM instead of rps can't ask for full voltage
+    builder.addDoubleProperty("Test Motor RPS", () -> speed, (value) -> speed = MathUtil.clamp(value, 0, 90));
+    builder.addDoubleProperty("Test Hood Deg", () -> angle, (value) -> angle = MathUtil.clamp(value,
+        ShooterConstants.Angle.minimumDegree, ShooterConstants.Angle.maximumDegree));
     builder.addDoubleProperty("Target Motor RPS", () -> targetSpeed, null);
     builder.addDoubleProperty("Target Hood Deg", () -> targetAngle, null);
     builder.addDoubleProperty("Shooter Distance", () -> shooterDistance(RobotDataCenter.hubDistance), null);

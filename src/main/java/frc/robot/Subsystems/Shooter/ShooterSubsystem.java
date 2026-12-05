@@ -205,7 +205,7 @@ public class ShooterSubsystem extends SubsystemBase {
   public void initSendable(SendableBuilder builder) {
     super.initSendable(builder);
 
-    builder.addDoubleProperty("TargetVelocity", () -> this.targetVelocity, this::setShooterVelocity);
+    builder.addDoubleProperty("TargetVelocity", () -> this.targetVelocity, null); // read-only (motor rps)
     builder.addDoubleProperty("CurrentVelocity", this::getCurrentVelocity, null);
     builder.addBooleanProperty("isAtTargetVelocity", this::isAtTargetVelocity, null);
     builder.addBooleanProperty("isAtTargetAngle", this::attargetAngle, null);

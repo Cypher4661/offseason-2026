@@ -9,6 +9,7 @@ import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.MotorAlignmentValue;
 
 import edu.wpi.first.util.sendable.SendableBuilder;
+import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.DutyCycleEncoder;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 
@@ -93,7 +94,8 @@ public class IntakeSubsystem extends SubsystemBase {
     // even with the encoder unplugged -> wrong zero until reboot)
     if (calibrateCycles < 100) {
       calibrateCycles++;
-    } else if (!isOpeningMotorCalibrated && encoder.isConnected()) {
+    } else if (!isOpeningMotorCalibrated && encoder.isConnected() && DriverStation.isDisabled()) {
+      // only while disabled: a zero that jumps while enabled would yank the intake into a hard stop
       calibrateOpeningMotorFromEncoder();
     }
   }

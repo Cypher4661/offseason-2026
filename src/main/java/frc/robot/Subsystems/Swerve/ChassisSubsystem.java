@@ -351,8 +351,10 @@ public class ChassisSubsystem extends SubsystemBase {
         // publish pose to RobotDataCenter -> updates hubDistance, hubHeading, area and shift every loop.
         RobotDataCenter.setRobotPoseAndSpeeds(pose, getChassisSpeedsRobotRel());
         // in SHOOT_TEST the robot is aimed by hand: don't auto-rotate toward the hub
+        // auto-aim only for real shots (NONE / SHOOT_TOWER); never in SHOOT_TEST or EMERGENCY_STOP
         PreparingToShoot = RobotDataCenter.iWantToShoot
-                && RobotDataCenter.castomState != RobotDataCenter.CastomState.SHOOT_TEST;
+                && (RobotDataCenter.castomState == RobotDataCenter.CastomState.NONE
+                    || RobotDataCenter.castomState == RobotDataCenter.CastomState.SHOOT_TOWER);
         // computed every loop (teleop AND auto), not only inside the teleop drive path,
         // so it is never left stale from an earlier mode
         RobotDataCenter.isShootingHeadingOK = PreparingToShoot
