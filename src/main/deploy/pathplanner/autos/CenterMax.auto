@@ -1,0 +1,21 @@
+{
+  "version": "2025.0",
+  "command": {
+    "type": "sequential",
+    "data": {
+      "commands": [
+        {"type": "path", "data": {"pathName": "CenterPreload"}},
+        {"type": "named", "data": {"name": "AimAndShootPreload"}},
+        {"type": "path", "data": {"pathName": "CenterToDepot"}},
+        {"type": "path", "data": {"pathName": "CenterFromDepot"}},
+        {"type": "named", "data": {"name": "AimAndShoot"}},
+        {"type": "path", "data": {"pathName": "LeftOut2"}},
+        {"type": "path", "data": {"pathName": "LeftBack2"}},
+        {"type": "named", "data": {"name": "AimAndShoot"}}
+      ]
+    }
+  },
+  "resetOdom": true,
+  "folder": null,
+  "choreoAuto": false
+}
