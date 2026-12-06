@@ -79,6 +79,8 @@ public class RobotContainer implements Sendable{
     DriveController.leftBumper().toggleOnTrue(new InstantCommand(() -> {RobotDataCenter.openIntake = !RobotDataCenter.openIntake;}));
     DriveController.a().toggleOnTrue(new InstantCommand(() -> {RobotDataCenter.spinIntake = !RobotDataCenter.spinIntake;}));
     DriveController.back().toggleOnTrue(new InstantCommand(() -> chassis.setZeroHeading()));
+    DriveController.x().onTrue(new InstantCommand(() -> shooter.setShooterPower(12)));
+    DriveController.x().onTrue(new InstantCommand(() -> shooter.setAngleDeg(20)));
     
   }
     

@@ -81,6 +81,11 @@ public class ShooterSubsystem extends SubsystemBase {
     return Math.toDegrees(angleMotor.getCurrentAngle());
   }
 
+  public void shoot(){
+    setShooterVelocity(12);
+    setAngleDeg(20);
+  }
+
   public void setAngleDeg(double targetAngle) {
     targetAngle = safeAngleRange(targetAngle, ShooterConstants.Angle.minimumDegree,
         ShooterConstants.Angle.maximumDegree);
