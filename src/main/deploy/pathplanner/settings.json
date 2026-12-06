@@ -3,10 +3,14 @@
   "robotLength": 0.873,
   "holonomicMode": true,
   "pathFolders": [
-    "New Folder"
+    "New Folder",
+    "Left",
+    "Center",
+    "Right"
   ],
   "autoFolders": [
-    "New Folder"
+    "New Folder",
+    "Competition"
   ],
   "defaultMaxVel": 4.5,
   "defaultMaxAccel": 7.0,
@@ -17,8 +21,8 @@
   "robotMOI": 6.883,
   "robotTrackwidth": 0.546,
   "driveWheelRadius": 0.0508,
-  "driveGearing": 5.143,
-  "maxDriveSpeed": 66.0,
+  "driveGearing": 6.75,
+  "maxDriveSpeed": 4.5,
   "driveMotorType": "krakenX60",
   "driveCurrentLimit": 30.0,
   "wheelCOF": 1.2,

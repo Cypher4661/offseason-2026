@@ -115,8 +115,8 @@ public class ChassisSubsystem extends SubsystemBase {
                                                                       // RELATIVE ChassisSpeeds. Also optionally outputs
                                                                       // individual module feedforwards
                 new PPHolonomicDriveController( 
-                        new PIDConstants(3, 0.0, 0.0), // Translation PID constants
-                        new PIDConstants(3, 0.0, 0.0) // Rotation PID constants
+                        new PIDConstants(0.485, 0.0, 0.0), // Translation PID constants
+                        new PIDConstants(1.05, 0.0, 0.0) // Rotation PID constants
                 ),
                 config, // The robot configuration
                 () -> { 
@@ -125,11 +125,8 @@ public class ChassisSubsystem extends SubsystemBase {
                     // This will flip the path being followed to the red side of the field.
                     // THE ORIGIN WILL REMAIN ON THE BLUE SIDE
 
-                    var alliance = DriverStation.getAlliance();
-                    if (alliance.isPresent()) {
-                        return alliance.get() == DriverStation.Alliance.Red;
-                    }
-                    return false;
+                    return RobotDataCenter.getIsRed();  
+                    
                 },
                 this // Reference to this subsystem to set requirements
         );

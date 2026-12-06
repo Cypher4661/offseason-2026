@@ -1,6 +1,6 @@
 package frc.robot;
 
-import frc.robot.Auto.openIntake;
+import frc.robot.Auto.AutoCommands;
 import frc.robot.Commands.Indexer.indexerKickerCommand;
 import frc.robot.Commands.Intake.intakeCommand;
 import frc.robot.Commands.Shooter.ShooterCommand;
@@ -50,8 +50,7 @@ public class RobotContainer implements Sendable{
 
   public RobotContainer() {
     configureBindings();
-      autoChooser = AutoBuilder.buildAutoChooser();
-    SmartDashboard.putData("Auto Chooser", autoChooser);
+
     SmartDashboard.putData("Scheduler", CommandScheduler.getInstance());
     SmartDashboard.putData("RobotContainer", this);
     Vision2DTag = new Vision2DSubsystem(Constants.VisionConstants.flywheelCameraTag, chassis);
@@ -65,11 +64,14 @@ public class RobotContainer implements Sendable{
     //shooter.setDefaultCommand(new pidshooter(shooter, pidshooter));
     indexer.setDefaultCommand(new indexerKickerCommand(indexer, kicker));
     intake.setDefaultCommand(new intakeCommand(intake));
+    AutoCommands.register(chassis, intake);
+    autoChooser = AutoBuilder.buildAutoChooser();
+    SmartDashboard.putData("Auto Chooser", autoChooser);
+    
     
   
 
-    new EventTrigger("OpenIntake").whileTrue(new openIntake(intake));
-    NamedCommands.registerCommand("OpenIntake", new openIntake(intake));
+
   }
 
   private void configureBindings() {
@@ -82,9 +84,8 @@ public class RobotContainer implements Sendable{
     
 
   public Command getAutonomousCommand() {
-    //return autoChooser.getSelected();
-    //return chassis.followPath("RRR");
-    return chassis.followAuto("RRR");
+    return autoChooser.getSelected();
+
   }
 
   @Override

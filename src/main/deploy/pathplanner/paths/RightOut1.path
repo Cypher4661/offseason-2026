@@ -1,0 +1,50 @@
+{
+  "version": "2025.0",
+  "waypoints": [
+    {
+      "anchor": {"x": 3.590, "y": 0.644},
+      "prevControl": null,
+      "nextControl": {"x": 4.390, "y": 0.644},
+      "isLocked": false,
+      "linkedName": "Right Start"
+    },
+    {
+      "anchor": {"x": 5.900, "y": 0.644},
+      "prevControl": {"x": 5.100, "y": 0.644},
+      "nextControl": {"x": 6.600, "y": 0.644},
+      "isLocked": false,
+      "linkedName": null
+    },
+    {
+      "anchor": {"x": 7.450, "y": 1.569},
+      "prevControl": {"x": 7.250, "y": 1.019},
+      "nextControl": {"x": 7.620, "y": 2.039},
+      "isLocked": false,
+      "linkedName": null
+    },
+    {
+      "anchor": {"x": 7.600, "y": 3.069},
+      "prevControl": {"x": 7.600, "y": 2.469},
+      "nextControl": null,
+      "isLocked": false,
+      "linkedName": "Right Sweep 1"
+    }
+  ],
+  "rotationTargets": [
+    {"waypointRelativePos": 1.00, "rotationDegrees": -0.0},
+    {"waypointRelativePos": 2.00, "rotationDegrees": 90.0}
+  ],
+  "constraintZones": [
+    {"name": "Slow", "minWaypointRelativePos": 1.60, "maxWaypointRelativePos": 3.00, "constraints": {"maxVelocity": 2.4, "maxAcceleration": 4.0, "maxAngularVelocity": 450.0, "maxAngularAcceleration": 700.0, "nominalVoltage": 12.0, "unlimited": false}}
+  ],
+  "pointTowardsZones": [],
+  "eventMarkers": [
+    {"name": "IntakeStart", "waypointRelativePos": 1.00, "endWaypointRelativePos": null, "command": {"type": "named", "data": {"name": "IntakeStart"}}}
+  ],
+  "globalConstraints": {"maxVelocity": 4.3, "maxAcceleration": 5.5, "maxAngularVelocity": 540.0, "maxAngularAcceleration": 720.0, "nominalVoltage": 12.0, "unlimited": false},
+  "goalEndState": {"velocity": 0, "rotation": 90.0},
+  "reversed": false,
+  "folder": "Right",
+  "idealStartingState": {"velocity": 0, "rotation": -0.0},
+  "useDefaultConstraints": false
+}
