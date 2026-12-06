@@ -37,12 +37,6 @@ public final class AutoCommands {
     NamedCommands.registerCommand("AimAndShoot", new AimAndShoot(chassis).withTimeout(SHOOT_SECONDS));
     NamedCommands.registerCommand("AimAndShootLong", new AimAndShoot(chassis).withTimeout(LONG_SHOOT_SECONDS));
 
-    // used by the old "RRR" test path
-    new EventTrigger("OpenIntake").whileTrue(new openIntake(intake));
-
-    // never keep the flywheel spinning into teleop if auto was cut in the middle
-    new Trigger(DriverStation::isTeleopEnabled)
-        .onTrue(Commands.runOnce(() -> RobotDataCenter.spinUpShooter = false));
   }
 
   private static Command intake(boolean open, boolean spin) {
