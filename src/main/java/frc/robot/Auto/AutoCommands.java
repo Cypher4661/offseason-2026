@@ -6,6 +6,7 @@ import com.pathplanner.lib.events.EventTrigger;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
+import edu.wpi.first.wpilibj2.command.InstantCommand;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 import frc.robot.RobotDataCenter;
 import frc.robot.Subsystems.Intake.IntakeSubsystem;
@@ -31,6 +32,7 @@ public final class AutoCommands {
     NamedCommands.registerCommand("IntakeClose", intake(false, false));
     NamedCommands.registerCommand("OpenIntake", intake(true, true)); // old name
 
+    NamedCommands.registerCommand("Start2", new InstantCommand(() -> {RobotDataCenter.spinIntake = !RobotDataCenter.spinIntake;}));
     // shooter
     NamedCommands.registerCommand("SpinUp", Commands.runOnce(() -> RobotDataCenter.spinUpShooter = true));
     NamedCommands.registerCommand("StopShooting", Commands.runOnce(AutoCommands::stopShooting));

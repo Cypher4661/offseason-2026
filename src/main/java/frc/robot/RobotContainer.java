@@ -66,7 +66,7 @@ public class RobotContainer implements Sendable{
     intake.setDefaultCommand(new intakeCommand(intake));
     AutoCommands.register(chassis, intake);
     autoChooser = AutoBuilder.buildAutoChooser();
-    SmartDashboard.putData("Auto Chooser", autoChooser);
+    SmartDashboard.putData("Auto Chooser1", autoChooser);
     
     
   

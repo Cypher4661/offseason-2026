@@ -51,6 +51,7 @@ public class IntakeSubsystem extends SubsystemBase {
     openingMotor.setEncoderPosition(position);
   }
 
+
   public void calibrateOpeningMotorFromEncoder() {
     if (!isOpeningMotorCalibrated) {
      double angle = getEncoderAbsoluteAngle();
