@@ -15,29 +15,43 @@ public class indexerKickerCommand extends Command {
   IndexerSubsystem indexer;
   KickerSubsystem kicker;
   boolean iWantToShoot;
+  private static final int SPINBACK_CYCLES = 25; // 25 cycles * 20ms = 0.5 sec
+  private int spinbackCounter = 0;
+
   public indexerKickerCommand(IndexerSubsystem indexer, KickerSubsystem kicker) {
     addRequirements(indexer, kicker);
     this.indexer = indexer;
     this.kicker = kicker;
     this.iWantToShoot = iWantToShoot;
+    
   }
 
   // Called when the command is initially scheduled.
   @Override
   public void initialize() {
-
+    spinbackCounter = 0;
   }
 
   // Called every time the scheduler runs while the command is scheduled.
   @Override
   public void execute() {
     iWantToShoot = RobotDataCenter.iWantToShoot;
-    if (iWantToShoot && RobotDataCenter.isReadyToShoot && RobotDataCenter.isShootingHeadingOK) {
-      indexer.setLeftMotorPower(0.5);
-      kicker.setKickerPower(-0.5);
+    if (!iWantToShoot) {
+      // Shoot request released, so the next request spins back again
+      spinbackCounter = 0;
     }
-    else{
-      
+
+    if (iWantToShoot && RobotDataCenter.isReadyToShoot && RobotDataCenter.isShootingHeadingOK) {
+      if (spinbackCounter < SPINBACK_CYCLES) {
+        indexer.setLeftMotorPower(-0.5);
+        kicker.setKickerPower(0.5);
+        
+        spinbackCounter++;
+      } else {
+        indexer.setLeftMotorPower(0.5);
+        kicker.setKickerPower(-0.5);
+      }
+    } else {
       indexer.setLeftMotorPower(0);
       kicker.stop();
     }

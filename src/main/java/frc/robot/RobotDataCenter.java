@@ -85,6 +85,9 @@ public class RobotDataCenter implements Sendable {
     }
 
     public static void setRobotPoseAndSpeeds(Pose2d pose, ChassisSpeeds speeds) {
+        hubDistance = pose.getTranslation().getDistance(HUB);
+        hubRotation = HUB.minus(pose.getTranslation()).getAngle();
+        hubHeading = hubRotation.getDegrees();
         robotSpeeds = speeds;
         fieldSpeeds = ChassisSpeeds.fromRobotRelativeSpeeds(speeds, pose.getRotation());
         matchTime = Timer.getMatchTime();

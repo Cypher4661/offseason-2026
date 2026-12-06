@@ -69,14 +69,15 @@ public class ShooterConstants {
 
     static {
 
-      distanceToAngleDeg.put(1.45, 73.0);
-      distanceToAngleDeg.put(2.0, 68.0);
-      distanceToAngleDeg.put(2.5, 65.0);
-      distanceToAngleDeg.put(3.0, 66.0);
-      distanceToAngleDeg.put(3.5, 63.0);
-      distanceToAngleDeg.put(4.0, 62.0);
-      distanceToAngleDeg.put(4.5, 59.0);
-      distanceToAngleDeg.put(5.0, 58.0);
+      distanceToAngleDeg.put(1.5, 0.0);
+      distanceToAngleDeg.put(2.0, 3.0);
+      distanceToAngleDeg.put(2.5, 12.0);
+      distanceToAngleDeg.put(3.0, 13.5);
+      distanceToAngleDeg.put(3.25, 13.6);
+      distanceToAngleDeg.put(3.5, 14.0);
+
+      distanceToAngleDeg.put(4.0, 19.0);
+
 
     }
   }
@@ -85,14 +86,15 @@ public class ShooterConstants {
     public static final InterpolatingDoubleTreeMap distanceToVelocity = new InterpolatingDoubleTreeMap();
 
     static {
-      distanceToVelocity.put(1.45, 13.2);
-      distanceToVelocity.put(2.0, 13.8);
-      distanceToVelocity.put(2.5, 14.5);
-      distanceToVelocity.put(3.0, 15.0);
-      distanceToVelocity.put(3.5, 16.0);
-      distanceToVelocity.put(4.0, 17.0);
-      distanceToVelocity.put(4.5, 17.5);
-      distanceToVelocity.put(5.0, 18.3);
+      distanceToVelocity.put(1.5, 7.0);
+      distanceToVelocity.put(2.0, 7.0);
+      distanceToVelocity.put(2.5, 8.0);
+      distanceToVelocity.put(3.0, 8.45);
+      distanceToVelocity.put(3.25, 9.0);
+      distanceToVelocity.put(3.5, 9.5);
+      distanceToVelocity.put(4.0, 10.0
+      );
+
     }
   }
 

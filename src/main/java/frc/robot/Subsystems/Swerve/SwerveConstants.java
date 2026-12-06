@@ -10,10 +10,10 @@ public class SwerveConstants {
         public static final double GearRatioSteer = 150 / 7.0;
         public static final double GearRatioDrive = 6.75;
         public static final double SteerDriveRatio = 2.44E-3*Math.PI / 2*Math.PI; // in meters per encoder tick
-        public static final double FR_CancoderOffset = 2.4344275103745123; // in radians
-        public static final double FL_CancoderOffset = -2.709010071406042; // in radians
-        public static final double BL_CancoderOffset = 0.5138835639416898; // in radians
-        public static final double BR_CancoderOffset = 0.7133010663668231; // in radians
+        public static final double FR_CancoderOffset = 2.4344275103745123 - Math.PI; // in radians
+        public static final double FL_CancoderOffset = -2.709010071406042 + Math.PI; // in radians
+        public static final double BL_CancoderOffset = 0.5138835639416898 - Math.PI; // in radians
+        public static final double BR_CancoderOffset = 0.7133010663668231 - Math.PI; // in radians
         
     }
 

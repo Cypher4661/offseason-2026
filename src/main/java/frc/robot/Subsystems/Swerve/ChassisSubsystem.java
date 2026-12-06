@@ -58,9 +58,8 @@ public class ChassisSubsystem extends SubsystemBase {
     private static final double HEADING_TOLERANCE = Math.toRadians(3);
     // shooter faces the back of the robot (flywheel camera is mounted facing backward)
     private static final Rotation2d SHOOTER_DIRECTION = Rotation2d.kPi;
-    // on this robot a positive omega turns clockwise (opposite to the gyro), same reason the
-    // triggers in ChassisDrive are right-left instead of left-right. So the correction is negated.
-    private static final double ROTATION_DIRECTION = -1;
+    // positive omega turns counter-clockwise, same as the gyro
+    private static final double ROTATION_DIRECTION = 1;
     // ignore vision updates when the robot rotates faster than this (rad/s)
     private static final double MAX_ROTATION_FOR_VISION = 0.3;
 
@@ -358,12 +357,14 @@ public class ChassisSubsystem extends SubsystemBase {
         pose = PoseEstimator.getEstimatedPosition();
         Field.setRobotPose(pose);
         PreparingToShoot = RobotDataCenter.iWantToShoot;
+        RobotDataCenter.setRobotPoseAndSpeeds(pose, getChassisSpeedsFieldRel());
     }
 
     @Override
     public void initSendable(SendableBuilder builder) {
         builder.addDoubleProperty("Heading", () -> getHeading().getDegrees(), null);
         builder.addDoubleProperty("Gyro", () -> getGyroAngle().getDegrees(), null);
+        
     }
 
 }

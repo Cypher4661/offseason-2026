@@ -44,11 +44,10 @@ public class ChassisDrive extends Command {
         double rot = 0;
         if(UseStick){
              // Calcilate rotation from stick axes
-            rot = isInverse ? -controller.getRightX() : controller.getRightX();
+            rot = isInverse ? controller.getRightX() : -controller.getRightX();
         } else {
              // Calculate rotation from trigger axes
-            //rot = controller.getLeftTriggerAxis() - controller.getRightTriggerAxis();
-            rot = controller.getRightTriggerAxis() - controller.getLeftTriggerAxis();
+            rot = controller.getLeftTriggerAxis() - controller.getRightTriggerAxis();
         }
         rot = MathUtil.applyDeadband(rot, deadband);
 
